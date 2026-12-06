@@ -17,7 +17,8 @@ Die Rechnung steckt in `arm_lernen.py`, das Paket für LeRobot in `arm_export.py
   Üben ein.
 
 Nur im Simulator: Am echten Arm kennt Knowlin die Lage der Würfel nicht (dafür bräuchte es Kamerabilder).
-Gespeichert wird unter `data_dir()/ari_lernen/` – nur Zahlen aus dem Simulator, keine Bilder, nichts über Personen.
+Gespeichert wird unter `data_dir()/ari_lernen/` – Zahlen aus dem Simulator und (seit 0.58, `arm_bilder.py`) auf Wunsch
+Bilder der zwei Simulator-Kameras, nichts über Personen.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ import time
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from . import arm_bilder as AB
 from . import arm_lernen as L
 from . import settings as S
 from .aio import spawn
@@ -196,7 +198,7 @@ class ArmSchule:
 
     async def _aufnahme(self) -> None:
         a, be = dict(self.aufgabe), self.body
-        start, marke, takte = time.monotonic(), self._stopp_marke(), []
+        start, marke, takte, ansichten = time.monotonic(), self._stopp_marke(), [], []
         try:
             while self.taetigkeit == "aufnahme":
                 await asyncio.sleep(L.SCHRITT_S)
@@ -206,12 +208,14 @@ class ArmSchule:
                 m = getattr(self.rt, "_mentor_ziel", None)
                 if m and time.monotonic() - m[0] < 0.5:
                     takte.append(L.schritt_daten(L.beobachtung(be.gelenke, be.werkbank, a), m[1], be.gelenke))
+                    ansichten.append(AB.ansicht(be))             # für die Kamerabilder (seit 0.58)
                 if L.geschafft(be.werkbank, a):
                     if len(takte) < MIN_TAKTE:
                         self.meldung = "Zu kurz – das zählt nicht. „Neu legen“ und noch einmal."
                         return
                     self._anhaengen("beispiele.jsonl", [{"aufgabe": a["name"], "von": "mensch", "schritte": takte,
-                                                          "wann": datetime.now().isoformat(timespec="seconds")}])
+                                                          "wann": datetime.now().isoformat(timespec="seconds"),
+                                                          "id": str(int(time.time() * 1000)), "ansicht": ansichten}])
                     self.meldung = (f"Beispiel gespeichert ({len(self._lesen('beispiele.jsonl'))}). "
                                     "„Neu legen“ für das nächste oder „Lernen“.")
                     return
@@ -367,12 +371,32 @@ class ArmSchule:
             self.fortschritt = ""
 
     # ── Export (A4) ──────────────────────────────────────────────────────
-    def export(self) -> tuple[bytes, str] | None:
+    # ── Kamerabilder (seit 0.58) ─────────────────────────────────────────
+    def ansichten(self) -> list[dict[str, Any]]:
+        """Deine Beispiele mit gemerkter Ansicht – und ob ihre Bilder schon da sind."""
+        ab = AB.Bilderablage(self.ordner)
+        return [{"id": b["id"], "takte": len(b["ansicht"]), "fertig": ab.vollstaendig(b["id"], len(b["ansicht"])),
+                 "ansicht": b["ansicht"]}
+                for b in self._lesen("beispiele.jsonl") if b.get("id") and b.get("ansicht")]
+
+    def bild_speichern(self, bid: str, takt: int, kamera: str, daten: bytes) -> None:
+        if not any(a["id"] == bid and 0 <= takt < a["takte"] for a in self.ansichten()):
+            raise ValueError("Kein solches Beispiel")
+        AB.Bilderablage(self.ordner).speichern(bid, takt, kamera, daten)
+
+    def export(self, mit_bildern: bool = False) -> tuple[bytes, str] | None:
+        """ZIP für LeRobot. Mit Bildern: nur deine Beispiele, deren Bilder vollständig sind (LeRobot will sie in jedem Takt)."""
         from . import __version__
         from .arm_export import paket
 
-        beispiele = [*self._lesen("beispiele.jsonl"), *self._lesen("lehrer.jsonl")]
+        if mit_bildern:
+            ab = AB.Bilderablage(self.ordner)
+            beispiele = [b for b in self._lesen("beispiele.jsonl") if b.get("id") and b.get("ansicht")
+                         and len(b["ansicht"]) == len(b["schritte"]) and ab.vollstaendig(b["id"], len(b["ansicht"]))]
+            bilder = {b["id"]: ab.laden(b["id"], len(b["ansicht"])) for b in beispiele}
+        else:
+            beispiele, bilder = [*self._lesen("beispiele.jsonl"), *self._lesen("lehrer.jsonl")], None
         if not beispiele:
             return None
         name = "ari-" + "-".join(_datei_name(w.split()[0]) for w in (self.aufgabe["wuerfel"], self.aufgabe["kiste"]))
-        return paket(beispiele, self.aufgabe, __version__), f"{name}-lerobot.zip"
+        return paket(beispiele, self.aufgabe, __version__, bilder=bilder), f"{name}-lerobot{'-bilder' if bilder else ''}.zip"

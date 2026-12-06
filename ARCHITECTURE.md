@@ -32,7 +32,7 @@ Körper   backends/sim.py (einfach)  backends/physics.py (MuJoCo + Pollens Polic
          arm.py (Arm-Haltungen und -Gesten in Grad – Basis)  arm_kinematik.py (SO-101: Spitze, Greifhaltung – Basis)  arm_huelle.py (Fühlpunkte auf Greifer und Backe, erzeugt von tools/arm_huelle_erzeugen.py – Basis, seit 0.38.55)  mentor.py (Vormachen: Handpunkte → Ziel der Greiferspitze – Basis, seit 0.38.57)
          backends/werkbank.py (Werkbank des SO-101: Würfel, Kisten, Greifen und Ablegen, seit 0.38.48)
          arm_lernen.py (Ari lernt durch Vormachen: Beobachtung, Lehrer, kleines Netz, Prüfen – Lab, seit 0.38.64)
-         arm_schule.py (Aufnehmen, Lernen, Ausprobieren in der App – Lab)  arm_export.py (ZIP für LeRobot – Lab)
+         arm_schule.py (Aufnehmen, Lernen, Ausprobieren in der App – Lab)  arm_export.py (ZIP für LeRobot – Lab)  arm_bilder.py (Kamerabilder oben/Greifer, seit 0.58 – Lab)
          werkbank_auftrag.py (Aufträge als Daten: Regeln, Prüfung, eigene merken – Basis, seit 0.38.54)
          backends/werkbank_spiel.py (Tic-Tac-Toe an der Werkbank, seit 0.38.54)  backends/werkbank_weg.py (freier Weg: tastet jede Bewegung mit der Hülle ab, seit 0.38.55)
          gemeinsames Interface: api.py (DuckBackend, DuckState, Perception)

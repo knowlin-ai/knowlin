@@ -240,6 +240,14 @@ Prüfen: `python -m duckpilot.koerper_pruefung [id]`. Spezifikation: [Körpersch
     Wegprüfungen, nicht deine Handbewegung nach. Hochheben und an derselben Stelle wieder hinlegen zählt nicht.
   - **Lernen durch Vormachen** (seit 0.38.64): im Vormach-Fenster eine Aufgabe wählen (Würfel → Kiste), Beispiele
     aufnehmen, „Lernen“ (ein kleines Netz, auf Wunsch mit Beispielen vom Lehrer), „Ausprobieren“, Export für LeRobot.
+  - **Zwei Kameras** (seit 0.58, wie bei Hiwonders SO-ARM101): Steuern → Cockpit oben „Greiferblick“ (Kamera am
+    Greifer) oder „Kamera oben“ (über der Werkbank, senkrecht nach unten). Beides sind Kameras im Simulator.
+  - **Mit Kamerabildern exportieren** (seit 0.58): Beim Aufnehmen merkt sich Knowlin je Takt die Lage von Arm und
+    Würfeln. „Mit Kamerabildern (ZIP)“ rendert daraus im Browser die Bilder beider Kameras (160 × 120) und packt sie
+    als `observation.images.oben` und `observation.images.greifer` ins ZIP; `nach_lerobot.py` nimmt sie mit in den
+    Datensatz. Dabei sind nur deine eigenen Beispiele ab 0.58 (ältere haben keine gemerkte Lage). Es bleiben Bilder
+    aus dem Simulator – für den echten Arm ein Anfang, kein fertiger Datensatz. Die Live-Ansicht steht beim Rendern
+    kurz still.
   - **Beispiele auf den Hub** (seit 0.42): „Auf den Hub …“ öffnet ein Kästchen, „Jetzt hochladen“ ist der zweite
     Klick. Die Beispiele landen als Dataset-Repo unter deinem Hugging-Face-Konto, **privat**, solange du nicht
     „Öffentlich“ ankreuzt – mit Karte (Tags `LeRobot`, `so101`), Rohdaten und `nach_lerobot.py`. Den Schlüssel nimmt

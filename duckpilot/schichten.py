@@ -32,7 +32,7 @@ SCHICHTEN: dict[str, tuple[str, ...]] = {
                 "farbsicht"),
     "lab": (
         "physics", "training", "kaggle_training", "lernschleife", "mission", "acrobatics_service",
-        "stossreihe_service", "kollision_service", "arm_lernen", "arm_export", "arm_schule", "arm_ueben", "ari_hub", "bello_schule",
+        "stossreihe_service", "kollision_service", "arm_lernen", "arm_bilder", "arm_export", "arm_schule", "arm_ueben", "ari_hub", "bello_schule",
     ),
     "koerper": (
         "backends", "modell", "care", "vision", "skills.app_moves", "skills.gaits", "skills.talent", "skills.community",

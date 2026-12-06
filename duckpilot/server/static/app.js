@@ -893,15 +893,17 @@ const HINTS_REACHY = {
 const HINTS_OHNE_KOPF = { beobachten: '<b>Ziehen</b> Kamera drehen · <kbd>Esc</kbd> stoppt', entenblick: '<kbd>Esc</kbd> stoppt' };
 const YAW_MAX = 1.05, PITCH_MAX = 0.65;
 function setStageMode(mode) {
-  const kamera = !config.eigenschaften || config.eigenschaften.includes('kamera');   // ohne Kamera kein Blick (0.38.64)
-  mode = mode === 'entenblick' && kamera ? 'entenblick' : 'beobachten';
-  scene.setMode(mode);
+  const kamera = !config.eigenschaften || ['kamera', 'kamerablick'].some((e) => config.eigenschaften.includes(e));   // ohne Kamera kein Blick
+  const oben = mode === 'oben' && config.eigenschaften?.includes('kamerablick');   // Aris Kamera über der Werkbank (0.58)
+  mode = (mode === 'entenblick' || oben) && kamera ? mode : 'beobachten';
+  scene.kameraWahl = oben ? 'oben' : 'greifer';
+  scene.setMode(mode === 'oben' ? 'entenblick' : mode);
   if (activePointer()) scene.controls.enabled = false;   // Laser oder Folg mir an: Ziehen bewegt den Zeiger
   for (const r of document.querySelectorAll('input[name="stage-mode"]')) r.checked = r.value === mode;
   const ohneKopf = config.eigenschaften && !config.eigenschaften.includes('kopf');      // Arm (0.38.47)
-  $('stage-hint').innerHTML = (ohneKopf ? HINTS_OHNE_KOPF : config.modul === 'reachy_mini' ? HINTS_REACHY : HINTS)[mode];   // feste Texte
+  $('stage-hint').innerHTML = (ohneKopf ? HINTS_OHNE_KOPF : config.modul === 'reachy_mini' ? HINTS_REACHY : HINTS)[oben ? 'entenblick' : mode];   // feste Texte
   updatePov();
-  document.querySelector('.view-cockpit .stage').classList.toggle('is-pov', mode === 'entenblick');
+  document.querySelector('.view-cockpit .stage').classList.toggle('is-pov', mode !== 'beobachten');
   remember('stageMode', mode);
 }
 for (const r of document.querySelectorAll('input[name="stage-mode"]')) r.addEventListener('change', (e) => setStageMode(e.target.value));
@@ -1234,7 +1236,7 @@ const knowlets = initKnowlets({ $, api, el, toast, isRemote: () => fern.remote }
 const sicherung = initSicherung({ $, api, el, toast, isRemote: () => fern.remote, showView: (v) => showView(v) });
 const augen = initAugen({ $, api, el, toast, getScene: () => scene, getConfig: () => config, isRemote: () => fern.remote });
 const kameraSpiele = initKameraSpiele({ $, api, toast, scene, isRemote: () => fern.remote });
-const mentor = initMentor({ $, api, send, toast, isRemote: () => fern.remote });
+const mentor = initMentor({ $, api, send, toast, scene, isRemote: () => fern.remote });
 const fern = initFern({ $, api, el, toast, isApp: () => !!config.app_mode, openQuit: () => beenden.open() });
 initOffenlegung();
 const beenden = initBeenden({ $, api, el, toast, isRemote: () => fern.remote });

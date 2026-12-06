@@ -9,6 +9,23 @@ Simulator, in der Physik und gegen einen Test-Roboter geprüft, der wie `robotd`
 
 Abschnitte je Version: **Neu**, **Geändert**, **Behoben**, **Sicherheit**, **Nicht geprüft**.
 
+## 0.58.0 – 2026-12-06 – Ari mit zwei Kameras und Bildern für LeRobot
+
+### Neu
+- **Zwei Kameras für Ari** wie bei Hiwonders SO-ARM101: neben dem Greiferblick jetzt „Kamera oben“ über der Werkbank
+  (Steuern → Cockpit). Ari bekommt dafür die Eigenschaft `kamerablick` (Kameras im Simulator) – nicht `kamera`, denn
+  Laserpointer, Folgen und Gesichtsverfolgung brauchen weiter eine echte Kamera am Körper.
+- **Export mit Kamerabildern:** Beim Aufnehmen merkt sich Knowlin je Takt die Lage von Arm und Werkbank
+  (`arm_bilder.py`). „Mit Kamerabildern (ZIP)“ rendert im Browser beide Kameras (160 × 120, `ari_bilder.js`), der
+  Server prüft und speichert die JPEGs (`/api/ari_lernen/bild`, nur am PC), und der Export nimmt sie als
+  `observation.images.oben` und `observation.images.greifer` auf; `nach_lerobot.py` baut sie in den Datensatz ein.
+- Website: SO-101-Seite nennt die zwei Kameras und den Export mit Bildern.
+
+### Nicht geprüft
+- `nach_lerobot.py` mit Bildern gegen eine aktuelle LeRobot-Version (der Aufbau folgt `LeRobotDataset.create` mit
+  `dtype: image`).
+- Hiwonders SO-ARM101 selbst: zwei echte Kameras am Arm liest Knowlin noch nicht.
+
 ## 0.57.0 – 2026-12-06 – Wondi mit echter Physik, Microduck auf Protokoll 72
 
 ### Neu

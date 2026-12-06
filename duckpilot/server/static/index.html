@@ -354,6 +354,7 @@
               <p class="mentor-text" id="ari-lernen-text" role="status" aria-live="polite"></p>
               <div class="ari-lernen-weiter" id="ari-weiter">
                 <a class="ari-lernen-export" id="ari-export" href="/api/ari_lernen/export" download>Beispiele für LeRobot (ZIP)</a>
+                <button type="button" class="btn btn--ghost btn--sm" id="ari-export-bilder" title="Rendert zu deinen Beispielen die Bilder der Kameras oben und am Greifer (Simulator) und packt sie mit ins ZIP">Mit Kamerabildern (ZIP)</button>
                 <button type="button" class="btn btn--ghost btn--sm" id="ari-hub">Auf den Hub …</button>
               </div>
               <div class="ari-hub-box" id="ari-hub-box" hidden>
@@ -407,9 +408,10 @@
             <i class="drive-knob" id="drive-knob"></i>
           </div>
           <div class="view-tools">
-            <div class="stage-mode braucht-kamera" role="radiogroup" aria-label="Blickwinkel">
+            <div class="stage-mode braucht-blick" role="radiogroup" aria-label="Blickwinkel">
               <label title="Kamera kreist um die Verkörperung"><input type="radio" name="stage-mode" value="beobachten" checked><span>Beobachten</span></label>
               <label title="Durch die Augen der Verkörperung – ziehen zum Umschauen"><input type="radio" name="stage-mode" value="entenblick"><span class="nur-ente">Entenblick</span><span class="nur-reachy">Reachys Blick</span><span class="nur-so101">Greiferblick</span><span class="nur-stackchan">Stackis Blick</span><span class="nur-bittle">Bellos Blick</span></label>
+              <label class="nur-so101" title="Kamera über der Werkbank – wie die zweite Kamera bei Hiwonders SO-ARM101"><input type="radio" name="stage-mode" value="oben"><span>Kamera oben</span></label>
             </div>
             <button class="view-menu-btn stab-btn braucht-beine" id="stab-btn" type="button" aria-pressed="false"
               title="Kopf-Stabilisator: der Kopf gleicht Wackeln und Drehen des Körpers aus – wie bei einem Huhn">

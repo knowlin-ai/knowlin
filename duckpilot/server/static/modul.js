@@ -17,7 +17,7 @@ export const KOERPER = {
   stackchan: { klasse: 'stackchan', name: 'Stack-chan', ente: false },  // Kopf mit Gesicht (seit 0.38.58)
   bittle: { klasse: 'bittle', name: 'Bittle X', ente: false },          // Roboterhund (seit 0.38.59)
 };
-const OHNE = ['beine', 'tiefensensor', 'schnabel', 'antennen', 'kamera', 'kopf', 'arm'];
+const OHNE = ['beine', 'tiefensensor', 'schnabel', 'antennen', 'kamera', 'kamerablick', 'kopf', 'arm'];
 // Unterseiten, die es nur bei der Microduck gibt (Pollens Policies, Hub-Tricks, weitere Microducks)
 const NUR_MICRODUCK = ['tricks/team', 'tricks/hub', 'akrobatik', 'parcours', 'training'];
 // Unterseiten, die es nur bei Reachy Mini gibt (seit 0.44 keine mehr: Spiele gibt es für jeden Körper)

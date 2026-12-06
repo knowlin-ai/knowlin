@@ -9,6 +9,7 @@ import zipfile
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from duckpilot import arm_lernen as L
 from duckpilot import settings as S
@@ -121,6 +122,33 @@ def test_aufnahme_aus_dem_vormachen_lernen_ausprobieren_export(tmp_path, monkeyp
     ep = json.loads(z.read("episoden.jsonl").decode().splitlines()[0])
     assert len(ep["takte"][0]["state"]) == 6 and len(ep["takte"][0]["env"]) == L.EIN
     compile(z.read("nach_lerobot.py").decode(), "nach_lerobot.py", "exec")
+
+    # Kamerabilder (seit 0.58): Ansicht je Takt gemerkt, Bilder kommen aus dem Browser, Export nimmt sie mit
+    ans = schule.ansichten()
+    assert len(ans) == 1 and not ans[0]["fertig"] and ans[0]["takte"] == len(gespeichert["schritte"])
+    assert len(ans[0]["ansicht"][0]["j"]) == len(rt.backend.state().display_joints)
+    assert {d["name"] for d in ans[0]["ansicht"][0]["wb"]["dinge"]} >= {"roter Würfel"}
+    assert schule.export(mit_bildern=True) is None                      # noch keine Bilder
+    jpg = b"\xff\xd8\xff\xe0" + b"x" * 20 + b"\xff\xd9"
+    bid = ans[0]["id"]
+    for falsch in ((bid, 0, "seite", jpg), (bid, 0, "oben", b"kein jpeg"), ("12345678901", 0, "oben", jpg),
+                   (bid, ans[0]["takte"], "oben", jpg), ("../x", 0, "oben", jpg)):
+        with pytest.raises(ValueError):
+            schule.bild_speichern(*falsch)
+    for t in range(ans[0]["takte"]):
+        for k in ("oben", "greifer"):
+            schule.bild_speichern(bid, t, k, jpg)
+    assert schule.ansichten()[0]["fertig"]
+    daten, name = schule.export(mit_bildern=True)
+    assert name == "ari-roter-linke-lerobot-bilder.zip"
+    z = zipfile.ZipFile(io.BytesIO(daten))
+    info = json.loads(z.read("meta/info.json"))
+    assert info["total_episodes"] == 1                                   # nur deine Beispiele mit Bildern
+    assert info["features"]["observation.images.oben"]["shape"] == [120, 160, 3]
+    ep = json.loads(z.read("episoden.jsonl").decode().splitlines()[0])
+    assert ep["takte"][0]["bilder"] == {"oben": "bilder/ep000/0000_oben.jpg", "greifer": "bilder/ep000/0000_greifer.jpg"}
+    assert z.read("bilder/ep000/0000_greifer.jpg") == jpg
+    assert "observation.images." in z.read("nach_lerobot.py").decode()
 
 
 def test_nur_im_simulator_und_nur_am_pc(tmp_path, monkeypatch):

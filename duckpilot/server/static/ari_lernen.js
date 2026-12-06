@@ -2,7 +2,9 @@
 // Aufgabe wählen, Beispiele aufnehmen (deine Hand führt Ari, bis der Würfel in der Kiste liegt), lernen, selbst
 // ausprobieren, als ZIP für LeRobot mitnehmen – oder auf den Hugging Face Hub laden (seit 0.42, Zwei-Klick, privat). Gerechnet wird auf dem Server (arm_lernen.py, arm_schule.py).
 
-export function initAriLernen({ $, api, toast }) {
+import { bilderRendern } from './ari_bilder.js';
+
+export function initAriLernen({ $, api, toast, scene }) {
   const box = $('ari-lernen');
   if (!box) return { zeigen() {}, aus() {} };
   const text = $('ari-lernen-text');
@@ -64,6 +66,22 @@ export function initAriLernen({ $, api, toast }) {
   knopf.lernen.addEventListener('click', () => tun('lernen', { lehrer: $('ari-lehrer').checked }));
   knopf.ueben?.addEventListener('click', () => tun(stand && stand.taetigkeit === 'ueben' ? 'abbrechen' : 'ueben'));
   knopf.probieren.addEventListener('click', () => tun(stand && stand.taetigkeit === 'ausprobieren' ? 'abbrechen' : 'ausprobieren'));
+
+  // Mit Kamerabildern (seit 0.58): erst die fehlenden Bilder im Browser rendern, dann das ZIP mit Bildern laden
+  $('ari-export-bilder')?.addEventListener('click', async () => {
+    const b = $('ari-export-bilder');
+    b.disabled = true;
+    try {
+      const n = await bilderRendern({ scene, api, melde: (t) => { text.textContent = t; } });
+      if (!n) throw new Error('Erst ein Beispiel aufnehmen – ältere Beispiele haben keine gemerkte Ansicht');
+      const a = document.createElement('a');
+      a.href = '/api/ari_lernen/export?bilder=1';
+      a.download = '';
+      a.click();
+      text.textContent = 'Kamerabilder fertig – das ZIP lädt.';
+    } catch (e) { toast(e.message || 'Bilder gingen nicht', true); }
+    b.disabled = false;
+  });
 
   // Hub: erster Klick öffnet das Kästchen, „Jetzt hochladen“ ist der zweite
   $('ari-hub').addEventListener('click', () => { $('ari-hub-box').hidden = false; $('ari-hub-los').focus(); });

@@ -125,6 +125,15 @@ export class RealArm {
       this.beakTip.position.copy(this.sites.gripperframe.position).add(new THREE.Vector3(0.012, 0, 0));
       this.sites.gripperframe.parent.add(this.beakTip);
     }
+    // Zwei Kameras wie bei Hiwonders SO-ARM101 (seit 0.58): am Greifer und über der Werkbank. Blick entlang +x des
+    // Knotens, oben = +y (wie `duck3d._placePovCam` ohne Stelle). Oben: 55 cm über der Werkbank, senkrecht nach unten,
+    // im Bild oben = vom Sockel weg.
+    const oben = new THREE.Object3D();
+    oben.position.set(0.2, 0, 0.55);
+    oben.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)));
+    this.mj.add(oben);
+    this.kameras = { greifer: this.beakTip, oben };
     this.povNode = this.beakTip;
     this.current = { ...head.poses.stand };
     this.setJoints(this.current);

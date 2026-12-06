@@ -25,7 +25,7 @@ from .werkbank import OFFEN_LAESST_FALLEN, SOCKEL_VOR_KANTE, WERKBANK, WUERFEL, 
 from .werkbank_spiel import TicTacToe
 from .world import Box
 
-EIGENSCHAFTEN = frozenset({"arm", "greifer", "simulator", "zuruecksetzen"})
+EIGENSCHAFTEN = frozenset({"arm", "greifer", "simulator", "zuruecksetzen", "kamerablick"})   # Kameras oben und am Greifer (0.58)
 OHNE = "Der SO-101 ist ein Arm – er hat keine Beine, keinen Kopf und keine Stimme"
 SACKEN_S = 1.2                # so lange sackt der Arm nach dem Not-Aus in die Ruhelage
 

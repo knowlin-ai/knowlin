@@ -26,9 +26,12 @@ def test_blick_laser_und_folgen_brauchen_eine_kamera():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     css = (STATIC / "style.css").read_text(encoding="utf-8")
     assert "braucht-kamera" in _klassen(html, "laser-btn") and "braucht-kamera" in _klassen(html, "follow-btn")
-    assert re.search(r'class="stage-mode braucht-kamera"', html)
+    # der Blick braucht eine Kamera am Körper oder (seit 0.58) Kameras im Simulator wie Aris „oben“ und „am Greifer“
+    assert re.search(r'class="stage-mode braucht-blick"', html)
     assert "body:not(.im-kopf).ohne-kamera .braucht-kamera" in css
-    assert "mode === 'entenblick' && kamera" in (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "body:not(.im-kopf).ohne-kamera.ohne-kamerablick .braucht-blick" in css
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "(mode === 'entenblick' || oben) && kamera" in js and "['kamera', 'kamerablick']" in js
     # dieselbe Regel für die KI: ohne Kamera kein Laser und kein Folgen
     from duckpilot.backends.bittle import BittleSim
     from duckpilot.brain.tools import ToolRunner

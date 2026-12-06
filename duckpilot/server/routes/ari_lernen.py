@@ -44,9 +44,27 @@ def register(app: FastAPI, runtime: Runtime) -> None:
             res = {"ok": False, "fehler": "Unbekannte Aktion"}
         return JSONResponse(res, status_code=200 if res.get("ok") else 400)
 
+    @app.get("/api/ari_lernen/ansichten")
+    async def ari_lernen_ansichten() -> JSONResponse:
+        """Seit 0.58: deine Beispiele mit gemerkter Ansicht – der Browser rendert daraus die Kamerabilder."""
+        return JSONResponse({"ok": True, "beispiele": svc.ansichten()})
+
+    @app.post("/api/ari_lernen/bild")
+    async def ari_lernen_bild(request: Request) -> JSONResponse:
+        import base64
+        import binascii
+
+        body = await _json_body(request)
+        try:
+            daten = base64.b64decode(str(body.get("jpg") or ""), validate=True)
+            svc.bild_speichern(str(body.get("id") or ""), int(body.get("takt", -1)), str(body.get("kamera") or ""), daten)
+        except (ValueError, TypeError, binascii.Error) as exc:
+            return JSONResponse({"ok": False, "fehler": str(exc) or "Ungültiges Bild"}, status_code=400)
+        return JSONResponse({"ok": True})
+
     @app.get("/api/ari_lernen/export")
-    async def ari_lernen_export() -> Response:
-        paket = svc.export()
+    async def ari_lernen_export(bilder: int = 0) -> Response:
+        paket = svc.export(mit_bildern=bool(bilder))
         if paket is None:
             return JSONResponse({"ok": False, "fehler": "Noch keine Beispiele für diese Aufgabe"}, status_code=404)
         daten, name = paket

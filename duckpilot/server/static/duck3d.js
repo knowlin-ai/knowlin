@@ -195,7 +195,7 @@ export class Scene3D {
   // oben = +x im MJCF-Rahmen) oder aus dem Kopf der einfachen Ente.
   _placePovCam(aspect, dt = null) {     // mit dt: stabilisiert (ganze Bühne im Entenblick)
     const site = this.duck.sites && this.duck.sites.head_camera;
-    const node = site || this.duck.povNode || this.duck.headRoll || this.duck.root;   // povNode: Reachy Minis Kamera
+    const node = site || this.duck.kameras?.[this.kameraWahl] || this.duck.povNode || this.duck.headRoll || this.duck.root;   // povNode: Reachy Minis Kamera
     node.updateWorldMatrix(true, false);
     const pos = new THREE.Vector3(), q = new THREE.Quaternion();
     node.getWorldPosition(pos);

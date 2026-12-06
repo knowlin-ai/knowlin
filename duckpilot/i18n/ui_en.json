@@ -4120,5 +4120,14 @@
  "Die anderen Verkörperungen kennen noch keine eigenen Tricks.": "The other embodiments don't know any tricks of their own yet.",
  "Wissen, Vorlieben und Orte teilen alle Verkörperungen – was Quacki lernt, weiß Wondi auch. Tricks gehören einem Körper; zwischen Verkörperungen derselben Art (Microduck, WonderDuck, Open Duck) lassen sie sich übernehmen. Alles bleibt auf diesem PC.": "Knowledge, preferences and places are shared by all embodiments – what Quacki learns, Wondi knows too. Tricks belong to one body; between embodiments of the same kind (Microduck, WonderDuck, Open Duck) they can be taken over. Everything stays on this PC.",
  "Claude nimmt den API-Schlüssel nicht an – bis du einen neuen einträgst, gehen kurze Befehle wie „tanz“ oder „stopp“. System → Einstellungen → Claude.": "Claude doesn't accept the API key – until you enter a new one, short commands like “dance” or “stop” work. System → Settings → Claude.",
- "Hiwonders MuJoCo-Modell und Lauf-Policy – lädt beim ersten Mal (≈ 35 MB)": "Hiwonder's MuJoCo model and walking policy – loads the first time (≈ 35 MB)"
+ "Hiwonders MuJoCo-Modell und Lauf-Policy – lädt beim ersten Mal (≈ 35 MB)": "Hiwonder's MuJoCo model and walking policy – loads the first time (≈ 35 MB)",
+ "Kamera oben": "Top camera",
+ "Kamera über der Werkbank – wie die zweite Kamera bei Hiwonders SO-ARM101": "Camera above the workbench – like the second camera on Hiwonder's SO-ARM101",
+ "Mit Kamerabildern (ZIP)": "With camera images (ZIP)",
+ "Rendert zu deinen Beispielen die Bilder der Kameras oben und am Greifer (Simulator) und packt sie mit ins ZIP": "Renders the top and gripper camera images for your examples (simulator) and adds them to the ZIP",
+ "Erst Ari im Simulator wählen": "Choose Ari in the simulator first",
+ "Erst ein Beispiel aufnehmen – ältere Beispiele haben keine gemerkte Ansicht": "Record an example first – older examples have no saved view",
+ "Kamerabilder fertig – das ZIP lädt.": "Camera images ready – the ZIP is downloading.",
+ "Bilder gingen nicht": "Images failed",
+ "Bild nicht gespeichert": "Image not saved"
 }

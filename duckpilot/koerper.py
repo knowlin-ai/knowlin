@@ -82,6 +82,7 @@ BETRIEB: dict[str, str] = {
     "zuruecksetzen": "Die Szene lässt sich zurücksetzen (nur Simulator).",
     "physik": "Simulator mit echter Physik (MuJoCo).",
     "policies": "Führt gelernte Policies aus (do(skill) mit Policies vom Hub).",
+    "kamerablick": "Der Simulator zeigt den Blick durch Kameras am Körper (SO-101: oben und am Greifer, seit 0.58).",
 }
 FAMILIEN = ("ente", "stationaer", "fahrend", "arm", "vierbeiner", "humanoid", "andere")
 FORTBEWEGUNG = frozenset({"beine", "raeder"})
