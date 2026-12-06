@@ -186,3 +186,30 @@ def test_meldungen_sind_richtig_gebeugt():
 
     assert wuerfel_nom("roter Würfel") == "der rote Würfel" and wuerfel_akk("grüner Würfel") == "den grünen Würfel"
     assert kiste_dativ("linke Kiste") == "der linken Kiste"
+
+
+def test_ari_fuehren_ohne_kamera_zaehlt_fuer_die_aufnahme(tmp_path, monkeypatch):
+    """Seit 0.60: Maus, Finger oder Quest-Controller schicken das Ziel direkt – derselbe Weg wie die Hand."""
+    from duckpilot.server.runtime import Runtime
+
+    rt = _laufzeit(tmp_path, monkeypatch)
+    gesendet = []
+
+    async def broadcast(m):
+        gesendet.append(m)
+
+    rt.alltag = SimpleNamespace(touch=lambda: None)
+    rt.broadcast = broadcast
+    rt.mentor_vorgemacht = lambda: {}
+    msg = {"type": "ari_fuehren", "quelle": "maus", "x": 0.22, "y": 0.06, "z": 0.08, "zu": False}
+    asyncio.run(Runtime._mentor_hand(rt, msg))
+    assert rt._mentor_ziel[1] == {"x": 0.22, "y": 0.06, "z": 0.08, "greifer": 45.0}
+    for _ in range(40):
+        rt.backend.step(0.05)
+    from duckpilot import arm_kinematik as K
+    spitze = K.spitze(rt.backend.gelenke)[0]
+    assert abs(spitze[0] - 0.22) < 0.02 and abs(spitze[1] - 0.06) < 0.02
+    # Kaputtes Ziel: nichts passiert
+    rt._mentor_zuletzt = 0.0
+    asyncio.run(Runtime._mentor_hand(rt, {"type": "ari_fuehren", "x": "x"}))
+    assert rt._mentor_ziel[1]["x"] == 0.22

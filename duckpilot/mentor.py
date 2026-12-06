@@ -7,6 +7,8 @@ linke Seite). Handmitte links/rechts → Ari links/rechts, hoch/runter → höhe
 → weiter vor zu dir. Daumen und Zeigefinger zusammen → Greifer zu, auseinander → auf.
 
 Webcam, Handy und VR-Brille (WebXR-Hand-Tracking) liefern dieselben 21 Punkte – der Rest merkt keinen Unterschied.
+Seit 0.60 geht es auch ohne Handerkennung: Maus, Finger oder Quest-Controller schicken das Ziel der Spitze direkt
+(`ziel_aus`, Nachricht `ari_fuehren`) – wie LeRobots Führen mit Führungsarm oder Controller, nur ohne zweiten Arm.
 Diese Datei gehört zur Basis: reine Rechnung, kein Körper, kein Netz.
 """
 
@@ -20,8 +22,10 @@ PUNKTE = 21
 HANDGELENK, DAUMEN_SPITZE, ZEIGE_ANSATZ, ZEIGE_SPITZE, MITTEL_ANSATZ, KLEIN_ANSATZ = 0, 4, 5, 8, 9, 17
 
 # Arbeitsraum über der Werkbank (m, Rahmen des Sockels) – innerhalb dessen, was der Planer erreicht
-BEREICH_X = (0.15, 0.28)          # nah am Sockel … vorn bei dir
-BEREICH_Y = (-0.14, 0.14)         # deine linke … deine rechte Seite
+# Seit 0.60 bis über die Kisten (x ≈ 0,06, y ≈ ±0,23) – vorher endete der Raum davor, ein vorgemachter Würfel kam nie
+# hinein. Was Ari nicht erreicht, lehnt er wie immer ab („Da komme ich nicht hin“).
+BEREICH_X = (0.05, 0.28)          # nah am Sockel (über den Kisten) … vorn bei dir
+BEREICH_Y = (-0.26, 0.26)         # deine linke … deine rechte Seite
 BEREICH_Z = (0.025, 0.12)         # knapp über der Werkbank … hoch
 GREIFER_AUF, GREIFER_ZU = 45.0, 8.0
 ZANGE_ZU, ZANGE_AUF = 0.45, 0.85  # Abstand Daumen–Zeigefinger je Handgröße; dazwischen bleibt es, wie es war
@@ -120,3 +124,19 @@ class Nachmacher:
         self.zuletzt = jetzt
         self.zaehler += 1
         return {**{a: round(v, 4) for a, v in self.ziel.items()}, "greifer": GREIFER_ZU if self.zu else GREIFER_AUF}
+
+
+def ziel_aus(daten: Any) -> dict[str, float] | None:
+    """Direktes Ziel (Maus, Finger, Quest-Controller; seit 0.60): `{x, y, z, zu}` → Ziel für `nachmachen`, auf den
+    Arbeitsraum begrenzt. Ungültiges → None."""
+    if not isinstance(daten, dict):
+        return None
+    try:
+        x, y, z = (float(daten[k]) for k in ("x", "y", "z"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not all(math.isfinite(v) for v in (x, y, z)):
+        return None
+    begrenzt = [min(max(v, b[0]), b[1]) for v, b in ((x, BEREICH_X), (y, BEREICH_Y), (z, BEREICH_Z))]
+    return {**dict(zip("xyz", (round(v, 4) for v in begrenzt), strict=True)),
+            "greifer": GREIFER_ZU if daten.get("zu") is True else GREIFER_AUF}

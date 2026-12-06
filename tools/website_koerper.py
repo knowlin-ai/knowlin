@@ -147,11 +147,13 @@ KOERPER: tuple[dict, ...] = (
             "lead": "Der SO-101 ist ein offener Greifarm mit sechs Gelenken aus Hugging Faces LeRobot-Welt. In Knowlin "
                     "heißt er Ari, steht an seiner eigenen Werkbank und grüßt mit Winken statt Nicken.",
             "kann": ("Würfel nach Farben sortieren, Türme bauen, aufräumen", "Tic-Tac-Toe mit dir spielen",
-                     "Durch Vormachen lernen – mit der Hand vor der Webcam",
+                     "Durch Vormachen lernen – mit der Hand vor der Webcam, mit Maus oder Finger oder dem Quest-Controller",
                      "Zwei Kameras wie bei Hiwonders SO-ARM101: oben und am Greifer",
                      "Beispiele als Datensatz für LeRobot exportieren – auf Wunsch mit Kamerabildern",
                      "Aufträge in Worten geben"),
-            "stand": "Im Simulator fertig. Der echte Arm ist über LeRobot angebunden, aber noch ungetestet."},
+            "stand": "Im Simulator fertig. Der echte Arm ist über LeRobot angebunden, aber noch ungetestet. Auch für Hiwonders "
+                     "SO-ARM101 (gleicher offener Arm, zwei Kameras). Einen zweiten Arm zum Führen (Führungsarm) nutzt "
+                     "Knowlin noch nicht – geführt wird mit Hand, Maus oder Controller."},
      "en": {"titel": "SO-101 simulator with workbench – Knowlin",
             "beschreibung": "Knowlin simulates the SO-101 arm at a workbench: sort, build towers, play tic-tac-toe, learn "
                             "by demonstration and export for LeRobot.",
@@ -159,11 +161,13 @@ KOERPER: tuple[dict, ...] = (
             "lead": "The SO-101 is an open gripper arm with six joints from Hugging Face's LeRobot world. In Knowlin it is "
                     "called Ari, stands at its own workbench and greets with a wave instead of a nod.",
             "kann": ("Sort cubes by colour, build towers, tidy up", "Play tic-tac-toe with you",
-                     "Learn by demonstration – with your hand in front of the webcam",
+                     "Learn by demonstration – with your hand in front of the webcam, mouse or finger, or the Quest controller",
                      "Two cameras like Hiwonder's SO-ARM101: top and on the gripper",
                      "Export examples as a dataset for LeRobot – with camera images if you like",
                      "Give tasks in plain words"),
-            "stand": "Ready in the simulator. The real arm is connected via LeRobot but not yet tested."}},
+            "stand": "Ready in the simulator. The real arm is connected via LeRobot but not yet tested. Also for Hiwonder's "
+                     "SO-ARM101 (the same open arm, two cameras). Knowlin does not use a second arm for guiding (leader "
+                     "arm) yet – you guide with your hand, mouse or controller."}},
     {"slug": "stack-chan", "mit": "Stack-chan", "ueber": "Stack-chan", "bild": "stackchan", "pollen": False, "name": "Stack-chan",
      "links": (("GitHub: stack-chan/stack-chan", "https://github.com/stack-chan/stack-chan"),),
      "de": {"titel": "Stack-chan Simulator und App – Knowlin",

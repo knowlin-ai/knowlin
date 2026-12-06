@@ -318,6 +318,25 @@
               <span class="mentor-kamera" id="mentor-kamera" hidden>● Webcam</span>
               <button type="button" class="btn btn--ghost btn--sm" id="mentor-zu">Beenden</button>
             </div>
+            <!-- Seit 0.60: auch ohne Kamera führen – Maus, Finger, Tastatur (ari_fuehren.js) -->
+            <div class="seg seg--sm" role="radiogroup" aria-label="Wie führst du Ari?">
+              <label><input type="radio" name="mentor-art" value="webcam" checked><span>Hand vor der Webcam</span></label>
+              <label><input type="radio" name="mentor-art" value="feld"><span>Maus oder Finger</span></label>
+            </div>
+            <div class="ari-fuehren" id="ari-fuehren" hidden>
+              <div class="ari-feld" id="ari-feld" role="slider" tabindex="0" aria-label="Werkbank von oben: Ari führen"
+                aria-describedby="ari-feld-hilfe" aria-valuetext="">
+                <span class="ari-feld-bank" id="ari-feld-bank" aria-hidden="true"></span>
+                <span class="ari-feld-sockel" aria-hidden="true">Aris Sockel</span>
+                <span class="ari-feld-punkt" id="ari-feld-punkt" aria-hidden="true"></span>
+                <span class="ari-feld-du" aria-hidden="true">du</span>
+              </div>
+              <div class="ari-fuehren-reihe">
+                <label class="ari-hoehe">Höhe<input type="range" id="ari-hoehe" min="25" max="120" step="5" value="70"></label>
+                <button type="button" class="btn btn--secondary btn--sm" id="ari-greifer" aria-pressed="false">Greifer schließen</button>
+              </div>
+              <p class="mentor-text" id="ari-feld-hilfe">Ziehen: Ari folgt. Mausrad oder Bild-Tasten: Höhe, Pfeiltasten: 1 cm, Leertaste: Greifer.</p>
+            </div>
             <div class="mentor-bild">
               <video id="mentor-video" muted playsinline aria-label="Dein Bild aus der Webcam, gespiegelt – es verlässt diesen PC nicht"></video>
               <canvas id="mentor-punkte" width="320" height="240" aria-hidden="true"></canvas>

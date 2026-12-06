@@ -137,4 +137,16 @@ def test_webcam_nur_am_pc_oder_sicher_sichtbar_und_nur_punkte():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "mentor.aus(); send({ type: 'stop' })" in app                     # Not-Aus schließt Fenster und Webcam
     runtime = (STATIC.parent / "runtime.py").read_text(encoding="utf-8")
-    assert 'elif kind == "mentor_hand":' in runtime and "hand_aus(msg)" in runtime
+    assert 'elif kind in ("mentor_hand", "ari_fuehren"):' in runtime and "hand_aus(msg)" in runtime
+
+
+def test_ziel_direkt_maus_finger_controller():
+    """Seit 0.60: Ari ohne Kamera führen – das Ziel kommt direkt und wird auf den Arbeitsraum begrenzt."""
+    from duckpilot.mentor import BEREICH_X, BEREICH_Z, GREIFER_AUF, GREIFER_ZU, ziel_aus
+
+    z = ziel_aus({"type": "ari_fuehren", "x": 0.2, "y": 0.05, "z": 0.06, "zu": True})
+    assert z == {"x": 0.2, "y": 0.05, "z": 0.06, "greifer": GREIFER_ZU}
+    weit = ziel_aus({"x": 9, "y": 0, "z": -1})
+    assert weit["x"] == BEREICH_X[1] and weit["z"] == BEREICH_Z[0] and weit["greifer"] == GREIFER_AUF
+    assert ziel_aus({"x": "nan", "y": 0, "z": 0.05}) is None
+    assert ziel_aus({"x": 0.2, "y": 0}) is None and ziel_aus(None) is None

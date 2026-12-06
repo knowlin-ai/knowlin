@@ -4,6 +4,8 @@
 // - Kopf: Lage der Brille relativ zum Einschalten → {type: 'marionette', gieren, nicken, neigen, quelle: 'vr'}.
 // - Hand (nur Körper mit Arm, nur mit Hand-Tracking): 21 Gelenke der rechten Hand, aus deiner Sicht projiziert wie ein
 //   Kamerabild, das dich ansieht → dieselbe Nachricht wie beim Vormachen per Webcam ({type: 'mentor_hand'}).
+// - Controller statt Hand (seit 0.60, wie LeRobots Führen per Controller): A/X halten = führen (Kupplung), die Spitze
+//   folgt der Bewegung des Controllers halb so weit; Abzug = Greifer zu. Die Greiftaste bleibt der Not-Aus.
 // Ins Netz gehen nur diese Zahlen; Bilder und Raumdaten der Brille bleiben in der Brille. Not-Aus: wie in vr.js.
 import { vermessen } from './vr_raum.js';           // Raum aus der Quest (seit 0.50)
 import * as THREE from './vendor/three.module.min.js';
@@ -64,6 +66,28 @@ export function initVRVormachen({ send, eig, anker }) {
   let raumWunsch = false;
   let kopfAn = false, null0 = null, aufnahme = false, zuletzt = 0, handZuletzt = 0, handDa = false;
   const q = new THREE.Quaternion(), blick = new THREE.Matrix4(), p = new THREE.Vector3(), kam = new THREE.Vector3();
+  const ziel = { x: 0.215, y: 0, z: 0.07 };              // Spitze (m, Rahmen des Sockels) wie in mentor.py
+  let kupplung = null;                                   // {c0: Lage des Controllers, z0: Ziel} beim Drücken von A/X
+  const eng = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // Controller führt den Arm: Bewegung aus deiner Sicht (rechts, hoch, zu dir) → Spitze (y, z, x), halb so weit
+  function controllerFuehren(frame, raum, sicht, t) {
+    const src = [...frame.session.inputSources].find((s) => s.gamepad && !s.hand && s.handedness === 'right')
+      || [...frame.session.inputSources].find((s) => s.gamepad && !s.hand);
+    const knopf = src && src.gamepad.buttons[4];
+    const lage = knopf && knopf.pressed && src.gripSpace && frame.getPose(src.gripSpace, raum);
+    if (!lage) { kupplung = null; if (handDa) { handDa = false; send({ type: 'mentor_ende' }); } return; }
+    blick.extractRotation(sicht.transform.inverse.matrix);
+    const pos = lage.transform.position;
+    p.set(pos.x, pos.y, pos.z).applyMatrix4(blick);
+    if (!kupplung) kupplung = { c0: p.clone(), z0: { ...ziel } };
+    handDa = true;
+    ziel.x = eng(kupplung.z0.x + (p.z - kupplung.c0.z) * 0.5, 0.15, 0.28);
+    ziel.y = eng(kupplung.z0.y + (p.x - kupplung.c0.x) * 0.5, -0.14, 0.14);
+    ziel.z = eng(kupplung.z0.z + (p.y - kupplung.c0.y) * 0.5, 0.025, 0.12);
+    handZuletzt = t;
+    send({ type: 'ari_fuehren', quelle: 'vr', ...ziel, zu: !!(src.gamepad.buttons[0] && src.gamepad.buttons[0].pressed) });
+  }
 
   function kopfSchalten(an) {
     kopfAn = an;
@@ -122,7 +146,7 @@ export function initVRVormachen({ send, eig, anker }) {
       if (!eig().has('arm') || t - handZuletzt < TAKT_MS) return;
       const quelle = [...frame.session.inputSources].find((s) => s.hand && s.handedness === 'right')
         || [...frame.session.inputSources].find((s) => s.hand);
-      if (!quelle) { if (handDa) { handDa = false; send({ type: 'mentor_ende' }); } return; }
+      if (!quelle) { controllerFuehren(frame, raum, sicht, t); return; }
       blick.fromArray(sicht.transform.inverse.matrix);
       const punkte = [];
       for (const name of GELENKE) {
@@ -141,6 +165,7 @@ export function initVRVormachen({ send, eig, anker }) {
     ende() {
       if (kopfAn) kopfSchalten(false);
       if (handDa) { handDa = false; send({ type: 'mentor_ende' }); }
+      kupplung = null;
       gruppe.visible = false;
     },
   };

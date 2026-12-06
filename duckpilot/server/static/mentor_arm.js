@@ -9,6 +9,7 @@
 
 import { HandErkenner, VERBINDUNGEN } from './hand.js';
 import { initAriLernen } from './ari_lernen.js';
+import { initAriFuehren } from './ari_fuehren.js';
 
 export const TAKT_MS = 66;        // so oft gehen Handpunkte an Knowlin (≈ 15 je Sekunde)
 
@@ -28,6 +29,9 @@ export function initMentor(h) {
   const erkenner = new HandErkenner();
   document.body.classList.toggle('ist-sicher', window.isSecureContext);   // Vormachen am Handy nur mit https (0.41)
   const lernen = initAriLernen(h);                          // Lernen durch Vormachen (seit 0.38.64)
+  const feld = initAriFuehren(h);                           // ohne Kamera führen (seit 0.60)
+  const ART = 'knowlin.mentor_art';
+  const art = () => { try { return localStorage.getItem(ART) === 'feld' ? 'feld' : 'webcam'; } catch { return 'webcam'; } };
   let stream = null;
   let takt = null;
   let poll = null;
@@ -104,7 +108,29 @@ export function initMentor(h) {
     }
   }
 
+  // Hand vor der Webcam oder Maus/Finger (seit 0.60): das Feld braucht keine Kamera und keine Handerkennung
+  function artZeigen(a) {
+    $('ari-fuehren').hidden = a !== 'feld';
+    panel.querySelector('.mentor-bild').hidden = a === 'feld';
+    document.querySelectorAll('input[name="mentor-art"]').forEach((el) => { el.checked = el.value === a; });
+  }
+  document.querySelectorAll('input[name="mentor-art"]').forEach((el) => el.addEventListener('change', () => {
+    if (!el.checked) return;
+    try { localStorage.setItem(ART, el.value); } catch { /* ohne Speicher: nur für jetzt */ }
+    kameraAus();
+    clearInterval(takt); takt = null;
+    feld.aus();
+    starten();
+  }));
+
   async function starten() {
+    artZeigen(art());
+    if (art() === 'feld') {
+      laden.hidden = true;
+      sagen('Führe Ari im Feld: oben ist sein Sockel, unten bist du.');
+      feld.an();
+      return;
+    }
     // Vom Handy (seit 0.41): nur über die sichere Adresse (Tailscale, https) – sonst gibt der Browser die Kamera nicht frei
     if (isRemote() && !window.isSecureContext) {
       sagen('Vom Handy geht Vormachen nur über die sichere Adresse (Tailscale, https) – sonst gibt der Browser die Kamera nicht frei.');
@@ -133,6 +159,7 @@ export function initMentor(h) {
   function aus() {
     if (panel.hidden) return;
     kameraAus();
+    feld.aus();
     lernen.aus();
     send({ type: 'mentor_ende' });
     panel.hidden = true;

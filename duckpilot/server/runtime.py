@@ -1086,11 +1086,12 @@ class Runtime(KernTeil, LabTeil, ReachyTeil, EigenstaendigTeil, GespraechTeil):
     async def _mentor_hand(self, msg: dict[str, Any]) -> None:
         """Vormachen: Handpunkte → Ziel der Greiferspitze (`mentor.py`) → `backend.nachmachen`. Höchstens 20 je Sekunde;
         eine Absage (Motoren aus, Hindernis, Auftrag) geht als kurze Meldung zurück, nicht öfter als alle 2 s."""
-        from ..mentor import Nachmacher, hand_aus
+        from ..mentor import Nachmacher, hand_aus, ziel_aus
 
         nachmachen = getattr(self.backend, "nachmachen", None)
-        hand = hand_aus(msg)
-        if nachmachen is None or hand is None:
+        direkt = ziel_aus(msg) if msg.get("type") == "ari_fuehren" else None   # Maus, Finger, Controller (0.60)
+        hand = None if direkt else hand_aus(msg)
+        if nachmachen is None or (hand is None and direkt is None):
             return
         probiert = getattr(getattr(self, "ari_schule", None), "taetigkeit", None) == "ausprobieren"
         jetzt = time.monotonic()
@@ -1105,7 +1106,7 @@ class Runtime(KernTeil, LabTeil, ReachyTeil, EigenstaendigTeil, GespraechTeil):
                 self.mentor_beob = Beobachter()    # Mentor 2 (seit 0.41): Vorgemachtes als Auftrag merken
         self.alltag.touch()
         self.engine.kontakt("Vormachen")
-        ziel = self._mentor.weiter(hand, jetzt)
+        ziel = direkt or self._mentor.weiter(hand, jetzt)  # type: ignore[arg-type]
         if probiert:                               # Ari probiert selbst: deine Hand greift ein (arm_schule.py, 0.41)
             self._mentor_ziel = (jetzt, ziel)
             return
@@ -1163,7 +1164,7 @@ class Runtime(KernTeil, LabTeil, ReachyTeil, EigenstaendigTeil, GespraechTeil):
             if isinstance(result, dict):
                 result.pop("_bild", None)
             await self.broadcast({"type": "action", "tool": msg.get("name"), "input": msg.get("args"), "result": result})
-        elif kind == "mentor_hand":                # Vormachen (seit 0.38.57): 21 Handpunkte, nie ein Bild
+        elif kind in ("mentor_hand", "ari_fuehren"):   # Vormachen: 21 Handpunkte (0.38.57) oder Ziel direkt (0.60)
             await self._mentor_hand(msg)
         elif kind == "mentor_ende":
             self._mentor = None

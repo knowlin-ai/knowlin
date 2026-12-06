@@ -264,6 +264,22 @@ button.pad-mark.is-ziehen { cursor: grabbing; transition: none; color: var(--ink
 .mentor-bild video, .mentor-bild canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mentor-bild video { transform: scaleX(-1); }
 .mentor-text { margin: 0; font-size: var(--t-caption); color: var(--ink-2); }
+.ari-fuehren { display: grid; gap: var(--spacing-03); }
+.ari-feld { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-card); background: var(--surface-sunken);
+  border: 1px solid var(--line); touch-action: none; cursor: crosshair; overflow: hidden; }
+.ari-feld:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ari-feld-sockel, .ari-feld-du { position: absolute; left: 50%; transform: translateX(-50%); font-size: var(--t-caption); color: var(--ink-2); }
+.ari-feld-sockel { top: var(--spacing-02); }
+.ari-feld-du { bottom: var(--spacing-02); }
+.ari-feld-punkt { position: absolute; width: var(--spacing-05); height: var(--spacing-05); border-radius: 50%;
+  background: var(--accent); transform: translate(-50%, -50%); pointer-events: none; }
+.ari-feld-bank { position: absolute; inset: 0; pointer-events: none; }
+.ari-feld-kiste { position: absolute; border: 2px solid var(--ink-2); border-radius: var(--r-control); }
+.ari-feld-wuerfel { position: absolute; width: var(--spacing-04); height: var(--spacing-04); border-radius: var(--r-control);
+  transform: translate(-50%, -50%); }
+.ari-fuehren-reihe { display: flex; align-items: center; gap: var(--spacing-03); flex-wrap: wrap; }
+.ari-hoehe { display: flex; align-items: center; gap: var(--spacing-02); flex: 1; font-size: var(--t-caption); }
+.ari-hoehe input { flex: 1; }
 /* Ari lernt durch Vormachen (seit 0.38.64) */
 .ari-lernen { display: grid; gap: var(--spacing-03); border-top: 1px solid var(--line); padding-top: var(--spacing-03); }
 .ari-lernen[hidden] { display: none; }

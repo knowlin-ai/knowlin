@@ -9,6 +9,28 @@ Simulator, in der Physik und gegen einen Test-Roboter geprüft, der wie `robotd`
 
 Abschnitte je Version: **Neu**, **Geändert**, **Behoben**, **Sicherheit**, **Nicht geprüft**.
 
+## 0.60.0 – 2026-12-06 – Ari führen mit Maus, Finger oder Quest-Controller
+
+### Neu
+- **Ari ohne Kamera führen:** Im Vormachen-Fenster gibt es neben „Hand vor der Webcam“ jetzt „Maus oder Finger“: ein
+  Feld zeigt die Werkbank von oben mit Würfeln und Kisten, Ziehen führt die Greiferspitze, Regler oder Mausrad die
+  Höhe, ein Knopf (oder die Leertaste) den Greifer; mit der Tastatur geht es in 1-cm-Schritten (`ari_fuehren.js`). Es
+  braucht keine Handerkennung und keine Webcam – also auch am Handy ohne sichere Adresse. Gesendet wird nur das Ziel
+  der Spitze (`ari_fuehren`, `mentor.ziel_aus`), derselbe Weg wie beim Vormachen mit der Hand: Aufnahme für „Ari lernt
+  die Aufgabe“ und der Export für LeRobot funktionieren genauso.
+- **Quest-Controller:** A/X halten = führen, die Spitze folgt halb so weit; Abzug = Greifer zu (`vr_vormachen.js`) –
+  so, wie LeRobot das Führen per Controller kennt. Die Greiftaste bleibt der Not-Aus.
+- Website: SO-101-Seite nennt Hiwonders SO-ARM101, die neuen Wege zum Führen und dass ein Führungsarm noch nicht
+  genutzt wird.
+
+### Behoben
+- Vormachen mit der Hand reichte nicht bis über die Kisten (Arbeitsraum endete davor) – ein vorgemachter Würfel kam
+  nie hinein, die Aufnahme konnte so nicht gelingen. Der Arbeitsraum reicht jetzt bis über beide Kisten.
+
+### Nicht geprüft
+- Quest-Controller an einer echten Brille (gebaut nach WebXR).
+- Ein Führungsarm (`so101_leader`) wird weiterhin nicht gelesen.
+
 ## 0.59.0 – 2026-12-06 – Reachy mit NFC-Hüten, schnellerer Start, Export für LeRobot 0.7
 
 ### Neu
