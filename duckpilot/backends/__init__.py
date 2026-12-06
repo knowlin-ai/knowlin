@@ -108,10 +108,36 @@ def baue_wonderduck(cfg):
 
     if cfg.backend == "robotd":
         return echt(cfg)
-    sim = WonderduckSim()
     if getattr(cfg, "sim_physik", False):
-        sim.limited_by = ["Echte Physik gibt es für die WonderDuck noch nicht – der einfache Simulator läuft"]
-    return sim
+        why = wonderduck_physik_problem()
+        if not why:
+            try:
+                from ..modell.wonderduck_physik import store
+                from .wonderduck_physik import WonderduckPhysik
+
+                return WonderduckPhysik(store())
+            except Exception as exc:  # Modell kaputt o. Ä.: lieber einfacher Simulator als gar nichts
+                log.warning("Physik der WonderDuck nicht startbar: %s", exc)
+                why = f"{type(exc).__name__}: {exc}"
+        sim = WonderduckSim()
+        sim.physics_problem = why
+        sim.limited_by = [f"Echte Physik für die WonderDuck: {why} – bis dahin der einfache Simulator"]
+        return sim
+    return WonderduckSim()
+
+
+def wonderduck_physik_problem() -> str:
+    """Leer, wenn die WonderDuck mit echter Physik starten kann (seit 0.57); sonst der Grund."""
+    import importlib.util
+
+    for mod, label in (("mujoco", "MuJoCo"), ("onnxruntime", "ONNX Runtime"), ("numpy", "numpy")):
+        if importlib.util.find_spec(mod) is None:
+            return f"{label} ist nicht installiert"
+    from ..modell.wonderduck_physik import store
+
+    if not store().bereit():
+        return "Hiwonders Physik-Modell wird geladen"
+    return ""
 
 
 def physics_problem() -> str:

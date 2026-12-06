@@ -36,7 +36,7 @@ from .sim import display_joints
 
 log = logging.getLogger(__name__)
 
-API_VERSION = 68          # duck-ipc-proto, Stand 23.11.2026 (daemon 0.23.1) – robotd meldet die Version nur, lehnt nicht ab
+API_VERSION = 72          # duck-ipc-proto, Stand 06.12.2026 (daemon 0.23.2) – robotd meldet die Version nur, lehnt nicht ab
 
 # Was Knowlin ab welcher Protokollversion der Ente nutzt (Abgleich mit Pollens duck-ipc-proto, 23.11.2026). Eine ältere
 # Ente antwortet auf die neuen Aufrufe „METHOD_NOT_FOUND“ – Knowlin sagt dann, welches Update fehlt, statt zu raten.
@@ -45,11 +45,14 @@ FUNKTIONEN_AB: tuple[tuple[int, str, str], ...] = (
     (66, "lautstaerke", "Lautstärke einstellen"),
     (67, "schalter", "sehen, welches Spiel der Ente gerade läuft"),
     (68, "foto_machen", "ein Foto machen lassen"),
+    (69, "sitz_tricks", "Tricks aus dem Sitzen (Hub-Tricks mit entry_pose „seated“)"),
+    (71, "folgen", "Pollens Folgen – einer Ente oder einer Person nachgehen"),
 )
 # Pollens Schalter im robot.state (v52 Laser, v58 Fußball, v60 „die Ente allein“ = autod): solange einer an ist,
 # bewegt Pollens eigene Software die Ente – Knowlin fängt dann nichts Eigenes an (`pollen_steuert`).
+# v71: `follow` steht im Zustand, solange Pollens Follower an ist ([follow] in robotd.toml) – einer Ente oder Person nach
 POLLEN_SCHALTER: tuple[tuple[str, str], ...] = (("autonomous", "Ente allein"), ("soccer", "Fußball"),
-                                                ("laser", "Laser verfolgen"))
+                                                ("laser", "Laser verfolgen"), ("follow", "Folgen"))
 
 
 def fehlende_funktionen(api_version: Any) -> list[str]:
@@ -242,6 +245,7 @@ class RobotdBackend(DuckBackend):
         self._last_skill: str | None = None
         self._closing = False
         self.info: dict[str, Any] = {}
+        self._sitz_skills: set[str] = set()            # Hub-Tricks, die aus dem Sitzen starten (v69)
         self.pollen_an: list[str] = []          # Pollens Spiele, die gerade laufen (aus robot.state)
         self._phase = 0.0
         self._phase_at = time.monotonic()
@@ -571,6 +575,10 @@ class RobotdBackend(DuckBackend):
             return IntentResult(True, "wieder Pollens Standard-Gangart")
         return res
 
+    def sitz_skills(self) -> set[str]:
+        """Skills, die im Sitzen starten und das Sitzen zurückgeben (v69) – dafür nicht erst aufstehen."""
+        return set(self._sitz_skills)
+
     def skills(self) -> list[str]:
         return list(self._skills)
 
@@ -706,12 +714,20 @@ class RobotdBackend(DuckBackend):
             skill_params["unwind_s"] = got["unwind_s"]
         if got.get("action_scale"):
             skill_params["action_scale"] = got["action_scale"]
+        pose = got.get("entry_pose")
+        if pose == "seated" and not kann(self.info.get("api_version"), "sitz_tricks"):
+            return IntentResult(False, "Dieser Trick startet aus dem Sitzen – das kann die Ente erst ab Protokoll 69 "
+                                       "(Pollens Update 0.23.2). Erst die Ente aktualisieren.")
+        if pose in ("standing", "seated") and kann(self.info.get("api_version"), "sitz_tricks"):
+            skill_params["entry_pose"] = pose          # v69 – eine ältere Ente lehnte das unbekannte Feld ab
         res = await self._intent_call("robot.setSkill", skill_params, timeout=10.0)
         if not res.accepted:
             return res
         await self._poll_policies()
         if skill not in self._skills:
             self._skills.append(skill)
+        if pose == "seated":
+            self._sitz_skills.add(skill)
         what = got.get("description") or ""
         self.emit("trick", message=f"Neuer Trick „{skill}“ von {repo}", name=skill, repo=repo)
         return IntentResult(True, f"als „{skill}“ geladen ({got.get('origin', 'community')}, {float(duration):.1f} s)"

@@ -85,6 +85,38 @@ BAM_STIFF_SOLREF_FRICTION = (-5.0e4, -2.0e2)
 BAM_STIFF_SOLIMP_FRICTION = (0.99, 0.9999, 0.001, 0.5, 2.0)
 
 
+@dataclass(frozen=True)
+class Profil:
+    """Welcher Körper in der Physik steht (seit 0.57): Modell, Grundstellung und was am Servo anders ist."""
+
+    name: str
+    xml: Any                                  # () -> Path
+    pose: Any                                 # Grundstellung (14 Winkel, Reihenfolge ACTUATORS)
+    start_z: float
+    lowpass: bool = True                      # Zielglättung wie Pollens robotd (0,5 / 0,7)
+    gyro_im_rumpf: bool = False               # IMU verdreht eingebaut: Drehrate in den Rumpfrahmen drehen
+    verzug: bool = False                      # Gelenkziele einen Takt später – Servo-Verzug wie im Training
+    bam: bool = True                          # Rhobans BAM nehmen, wenn installiert
+
+
+MICRODUCK = Profil("Pollen Robotics", lambda: model_xml(), DEFAULT_POSE, START_Z)
+
+
+def wonderduck_profil() -> Profil:
+    """Hiwonders WonderDuck: Modell aus `modell.wonderduck_physik` (geladen), Policies ohne Zielglättung
+    (`output_lowpass_alpha` 1), IMU um 90° gekippt, Servo-Verzug 3–6 × 5 ms (`delay_steps`)."""
+    from ..modell import wonderduck_physik as W
+
+    def xml() -> Path:
+        p = W.store().physik_path()
+        if p is None:
+            raise FileNotFoundError("Hiwonders Physik-Modell ist noch nicht geladen")
+        return p
+
+    return Profil(W.QUELLE["repo"], xml, np.array(W.GRUNDSTELLUNG, np.float32), W.START_Z, lowpass=False,
+                  gyro_im_rumpf=True, verzug=True, bam=False)
+
+
 class PolicyError(RuntimeError):
     pass
 
@@ -167,8 +199,10 @@ class PhysicsCore:
     """Robotermodell + Wohnung in MuJoCo und die Policy-Schleife – ohne asyncio, ohne Oberfläche."""
 
     def __init__(self, world: Any | None = None, use_bam: bool | None = None, course: Any | None = None,
-                 objects: bool = False) -> None:
-        spec = mujoco.MjSpec.from_file(str(model_xml()))
+                 objects: bool = False, profil: Profil | None = None) -> None:
+        self.profil = profil or MICRODUCK
+        self.pose = np.asarray(self.profil.pose, np.float32)
+        spec = mujoco.MjSpec.from_file(str(self.profil.xml()))
         self.world_geoms: dict[int, str] = {}
         self._add_world(spec, world)
         if objects:                                  # Kollisionsmodus: Ball und Würfel als freie Körper
@@ -180,7 +214,7 @@ class PhysicsCore:
 
             add_to_spec(spec, course)
         self.bam = None
-        if use_bam is not False:
+        if use_bam is not False and self.profil.bam:
             self.bam = self._bam_edit(spec) if use_bam or _has_bam() else None
         self.model = spec.compile()
         self.model.opt.timestep = DT
@@ -196,13 +230,15 @@ class PhysicsCore:
         self.trunk_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "trunk_base")
         gyro = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SENSOR, "imu_ang_vel")
         self.gyro_adr = int(m.sensor_adr[gyro])
+        self.imu_site = int(m.sensor_objid[gyro])
         self.kp0 = m.actuator_gainprm[:, 0].copy()
         self.bias0 = m.actuator_biasprm[:, 1].copy()
         # nur die Ente (alles unter dem Rumpf) – nicht Ball und Würfel, die eigene freie Körper sind
         self.robot_geoms = {i for i in range(m.ngeom) if int(m.body_rootid[m.geom_bodyid[i]]) == self.trunk_id}
         self.pre_step: Any = None            # Kollisionsmodus: Stoß und gehaltene Objekte je Teilschritt
         self.last_action = np.zeros(ACT_LEN, np.float32)
-        self.lowpass = True                  # Zielglättung wie am Roboter (abschaltbar für Vergleiche)
+        self.lowpass = self.profil.lowpass   # Zielglättung wie am Roboter (abschaltbar für Vergleiche)
+        self._verzug: np.ndarray | None = None   # Ziele des letzten Takts (Profil.verzug)
         self.prev_targets: np.ndarray | None = None
         self.policy: Policy | None = None
         self.limp = False
@@ -282,17 +318,18 @@ class PhysicsCore:
     def reset(self, x: float = 0.0, y: float = 0.0, yaw: float = 0.0) -> None:
         d = self.data
         mujoco.mj_resetData(self.model, d)
-        d.qpos[self.root_q:self.root_q + 3] = [x, y, START_Z]
+        self._verzug = None
+        d.qpos[self.root_q:self.root_q + 3] = [x, y, self.profil.start_z]
         d.qpos[self.root_q + 3:self.root_q + 7] = yaw_quat(yaw)
         for i, q in enumerate(self.qpos_idx):
-            d.qpos[q] = DEFAULT_POSE[i]
+            d.qpos[q] = self.pose[i]
         self.last_action[:] = 0
         self.prev_targets = None
         self._pose = None
-        self._set_targets(DEFAULT_POSE)
+        self._set_targets(self.pose)
         if self.bam is not None:
             self.bam_ctrl.reset(d.qpos)
-            self._set_targets(DEFAULT_POSE)
+            self._set_targets(self.pose)
         mujoco.mj_forward(self.model, d)
         if self.policy:
             self.policy.reset()
@@ -361,7 +398,7 @@ class PhysicsCore:
             self._pose = {"von": ziel.copy(), "n": p["n"], "i": 0, "ziel": None, "halten": 0, "s": p["s"]}
             return
         if p["i"] >= p["n"]:
-            self._set_targets(DEFAULT_POSE.copy())
+            self._set_targets(self.pose.copy())
             self._pose = None
             if self.policy is not None:
                 self.policy.reset()
@@ -370,7 +407,7 @@ class PhysicsCore:
             self._apply_gains()
             return
         a = p["i"] / p["n"]
-        self._set_targets((p["von"] + (DEFAULT_POSE - p["von"]) * a).astype(np.float32))
+        self._set_targets((p["von"] + (self.pose - p["von"]) * a).astype(np.float32))
 
     def hold_current(self) -> None:
         """Ziele = jetzige Winkel: liegt sie schlaff, gibt es keinen Schein-Nachlauf und beim Aufrichten keinen Ruck."""
@@ -378,6 +415,9 @@ class PhysicsCore:
         self.prev_targets = None
 
     def _set_targets(self, q: np.ndarray) -> None:
+        if self.profil.verzug:                     # Servo-Verzug: was jetzt befohlen wird, wirkt erst im nächsten Takt
+            jetzt = np.asarray(q, np.float32).copy()
+            q, self._verzug = (self._verzug if self._verzug is not None else jetzt), jetzt
         if self.bam is not None:
             self.bam_ctrl.q_target[:] = q
         else:
@@ -390,8 +430,11 @@ class PhysicsCore:
     def observation(self, cmd: Command) -> np.ndarray:
         d = self.data
         gyro = d.sensordata[self.gyro_adr:self.gyro_adr + 3].astype(np.float32)
+        if self.profil.gyro_im_rumpf:              # wie Hiwonders body_gyro(): Sensorrahmen → Welt → Rumpf
+            gyro = (d.xmat[self.trunk_id].reshape(3, 3).T @ d.site_xmat[self.imu_site].reshape(3, 3) @ gyro
+                    ).astype(np.float32)
         grav = quat_rotate_inverse(self.quat(), np.array([0, 0, -1], np.float32))
-        q = d.qpos[self.qpos_idx].astype(np.float32) - DEFAULT_POSE
+        q = d.qpos[self.qpos_idx].astype(np.float32) - self.pose
         dq = d.qvel[self.qvel_idx].astype(np.float32)
         command = np.concatenate([cmd.twist, cmd.head, cmd.body]).astype(np.float32)
         return np.concatenate([gyro, grav, q, dq, self.last_action, command]).astype(np.float32)
@@ -405,10 +448,10 @@ class PhysicsCore:
             if not np.all(np.isfinite(action)):
                 action = np.zeros(ACT_LEN, np.float32)
             self.last_action = action.astype(np.float32)
-            q = DEFAULT_POSE + action * self.policy.action_scale
+            q = self.pose + action * self.policy.action_scale
             if self.head_override is not None:
                 q = q.copy()
-                q[HEAD_IDX] = DEFAULT_POSE[HEAD_IDX] + self.head_override
+                q[HEAD_IDX] = self.pose[HEAD_IDX] + self.head_override
             if self.lowpass and getattr(self, "prev_targets", None) is not None:
                 q = LOWPASS * q + (1.0 - LOWPASS) * self.prev_targets
             self.prev_targets = np.asarray(q, np.float32).copy()

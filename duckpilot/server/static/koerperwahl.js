@@ -33,14 +33,17 @@ export function initKoerperwahl({ $, api, save, showView, isRemote }) {
       b.disabled = k === 'physik' && physikBereit === false && aktuell !== 'physik';
     }
     const info = $('koerper-physik-info');
+    const wd = modul === 'wonderduck';             // seit 0.57: Hiwonders Modell und Lauf-Policy
     if (physikBereit === false) info.textContent = tr('Erst einrichten: Einstellungen → Körper (MuJoCo und Pollens Policies)');
-    else info.textContent = tr('Pollens MuJoCo-Modell und Policies – auch Hub-Tricks');
+    else info.textContent = wd ? tr('Hiwonders MuJoCo-Modell und Lauf-Policy – lädt beim ersten Mal (≈ 35 MB)')
+      : tr('Pollens MuJoCo-Modell und Policies – auch Hub-Tricks');
   }
 
   // Ist die echte Physik startklar? (MuJoCo installiert, Pollens Policies geladen)
   async function pruefen() {
     const m = await api('/api/physik').catch(() => null);
-    if (m && m.installiert && m.policies) physikBereit = Boolean(m.installiert.physik && m.policies.bereit);
+    // WonderDuck: MuJoCo genügt – Hiwonders Modell lädt Knowlin beim Umschalten selbst
+    if (m && m.installiert && m.policies) physikBereit = Boolean(m.installiert.physik && (modul === 'wonderduck' || m.policies.bereit));
     optionen();
   }
 

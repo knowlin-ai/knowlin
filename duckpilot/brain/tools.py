@@ -1183,7 +1183,10 @@ class ToolRunner(LabWerkzeuge, RaumWerkzeuge, AbsichtWerkzeuge, ErinnerWerkzeuge
 
                 out = started(Purzelbaum(sk))
             else:
-                out = started(B.SkillRun(sk))
+                lauf = B.SkillRun(sk)
+                if sk in getattr(eng.backend, "sitz_skills", set)():
+                    lauf.needs_legs = False            # startet aus dem Sitzen (Protokoll 69) – nicht erst aufstehen
+                out = started(lauf)
             fassung = getattr(eng.backend, "fassung", None)
             if callable(fassung):
                 out.update(fassung(sk))                # welche Policy läuft (Pollens Original, eigene, vom Hub)

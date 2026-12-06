@@ -26,11 +26,11 @@ H = {"Origin": "http://127.0.0.1:8765"}
 
 
 def test_knowlin_spricht_protokoll_68_und_nennt_was_einer_alten_ente_fehlt():
-    assert API_VERSION == 68
-    assert fehlende_funktionen(68) == [] and fehlende_funktionen(None) == []
+    assert API_VERSION >= 68                              # seit 0.57: 72 (test_pollen_protokoll_72.py)
+    assert fehlende_funktionen(API_VERSION) == [] and fehlende_funktionen(None) == []
     alt = fehlende_funktionen(50)                         # Stand von Knowlin bis 0.51
-    assert "Fotos der Ente ansehen und löschen" in alt and "Lautstärke einstellen" in alt and len(alt) == 4
-    assert fehlende_funktionen(66) == ["sehen, welches Spiel der Ente gerade läuft", "ein Foto machen lassen"]
+    assert "Fotos der Ente ansehen und löschen" in alt and "Lautstärke einstellen" in alt and len(alt) == 6
+    assert fehlende_funktionen(66)[:2] == ["sehen, welches Spiel der Ente gerade läuft", "ein Foto machen lassen"]
     assert kann(64, "fotos") and not kann(63, "fotos") and kann(None, "lautstaerke") and not kann(67, "foto_machen")
 
 

@@ -82,11 +82,11 @@ class PhysicsBackend(SimBackend):
     runs_policies = True
 
     def __init__(self, store: PolicyStore, world: World | None = None, realtime: bool = True,
-                 seed: int | None = None, use_bam: bool | None = None) -> None:
+                 seed: int | None = None, use_bam: bool | None = None, profil: Any = None) -> None:
         super().__init__(world=world, realtime=realtime, seed=seed)
         self.stabilizer.use_servo_tuning()      # echte Servos: Kopf kommt beim schnellen Nicken nicht mit
         self.store = store
-        self.core = PhysicsCore(self.world_model, use_bam=use_bam, objects=True)
+        self.core = PhysicsCore(self.world_model, use_bam=use_bam, objects=True, profil=profil)
         from ..physics.kollision import Kollision
 
         self.kollision = Kollision(self.core, (self.world_model.width / 2, self.world_model.depth / 2))
@@ -652,7 +652,8 @@ class PhysicsBackend(SimBackend):
         super()._step_actuators(dt)
         # Kopf: was die Gelenke wirklich tun (für Tiefensensor und Anzeige)
         j = self.core.joints()
-        self.head_now = Head(j["neck_pitch"] - 0.3491, j["head_pitch"] - 0.3491, j["head_yaw"], j["head_roll"])
+        g = self.core.pose                          # Grundstellung des Körpers (Microduck: Hals und Kopf je 0,3491)
+        self.head_now = Head(j["neck_pitch"] - float(g[5]), j["head_pitch"] - float(g[6]), j["head_yaw"], j["head_roll"])
         self.head_out = self.head_now              # in der Physik ist die gemessene Stellung schon mit Ausgleich
 
     def state(self) -> DuckState:

@@ -130,8 +130,15 @@ Pollens Microduck auf (`github.com/Hiwonder/wonderduck`, Apache-2.0): dieselben 
   weiter auf die Füße – nur aus dem Stand, wie bei Hiwonders Software. Einen eigenen Purzelbaum hat sie nicht.
 - **Farbe (seit 0.54):** Charakter → Persönlichkeit → Aussehen oder System → Einstellungen: Gelb, Blau, Schwarz oder
   Weiß – Hiwonders vier Farbschemata. Gilt nur in Knowlin; Hiwonders Studio hat seine eigene Einstellung.
-- **Was sie (noch) nicht hat:** „Echte Physik“ gibt es nur für die Microduck – mit Wondi läuft dann der einfache
-  Simulator, mit Hinweis. Hiwonders selbstständige Aufgaben gibt es seit 0.55 unter Steuern → Aufgaben (siehe unten).
+- **Echte Physik (seit 0.57):** Oben am Körper-Chip „Simulator · Physik“ wählen. Beim ersten Mal lädt Knowlin Hiwonders
+  MuJoCo-Modell und ihre Lauf-Policy aus `Hiwonder/wonderduck_rl` (etwa 35 MB, fester Stand, jede Datei mit Prüfsumme;
+  Modell CC BY-NC-SA 4.0, © Hiwonder) und wechselt dann von selbst in die Physik. Wondi geht, dreht und steht dort mit
+  Hiwonders eigener Policy – Stürze, Möbel, Ball und Würfel sind echt. Hiwonder hat bisher nur diese eine Bewegung
+  veröffentlicht: Sitzen, Aufheben, Schuss und Kopfstand gibt es deshalb nur im einfachen Simulator (Knowlin sagt das).
+  Fällt sie, stellt Knowlin sie nach dem Stopp-Fenster dort auf die Füße, wo sie liegt (eine Aufsteh-Policy fehlt
+  noch); „Ruhe“ lässt sie stehen. Ihre Servos sind als einfache Antriebe genähert – am echten Roboter kann sie sich
+  anders anfühlen.
+- **Aufgaben:** Hiwonders selbstständige Aufgaben gibt es seit 0.55 unter Steuern → Aufgaben (siehe unten).
 - **Echte WonderDuck (ungeprüft):** Einstellungen → Körper → WonderDuck, dann „Echter Roboter“ – derselbe Weg wie bei
   der Microduck, mit Tunnel zu Hiwonders `robotd` (Benutzer auf dem Roboter: `wonderduck`). Der Verbindungstest sagt,
   was ihrer Software fehlt (Fotos, Lautstärke, laufende Spiele, „Foto machen“). Hiwonders eigene Bedienung (WonderDuck
@@ -1037,7 +1044,11 @@ SSH-Konsole:
 - **Zustand:** Name, Seriennummer, Laufzeit, WLAN (configd), Gesundheit, Akku, CPU- und
   Motortemperatur (robotd). Seit 0.52 auch die **Motorleistung nach Akku** (Goal PWM: robotd senkt sie bei vollem Akku,
   damit die Motoren etwa 6 V sehen) und **was gerade läuft** – Gehen oder Rollen und Pollens Spiele (Fußball, Laser
-  verfolgen, „die Ente allein“).
+  verfolgen, „die Ente allein“ und seit 0.57 Pollens **Folgen** – einer Ente oder einer Person nachgehen, ab Protokoll
+  71). Solange eines davon läuft, bewegt Pollens Software die Ente selbst; Knowlin fängt nichts Eigenes an.
+- **Tricks aus dem Sitzen** (seit 0.57, ab Protokoll 69): Ein Hub-Trick, der laut seinem Manifest im Sitzen startet,
+  wird so auf der Ente eingetragen – Knowlin lässt sie dafür nicht erst aufstehen. Eine ältere Ente lehnt solche Tricks
+  ab; Knowlin sagt dann, welches Update fehlt.
 - **Lautstärke** (seit 0.52, robotd ab Protokoll 66): ein Regler von 0 bis 100 %; die Ente merkt sich den Wert über
   einen Neustart. Hat die Platine keinen Regler, sagt Knowlin das.
 - **Fotos der Ente** (seit 0.52, Pollens `nfcd` ab Protokoll 64): die Bilder, die sie mit der Polaroid-Karte oder auf
@@ -1498,7 +1509,8 @@ Pollen plant die ersten Auslieferungen vor Weihnachten 2026. Dann:
    Kopf-Kalibrierung „Drehen umkehren“ anhaken. Ebenso für Nicken.
 5. **Gamepad nicht gleichzeitig benutzen** – Pad und duckpilot senden beide Fahrbefehle.
    **Software der Ente aktuell halten:** Der Verbindungstest sagt, welche Knowlin-Funktionen einer älteren Ente noch
-   fehlen (Fotos ab Protokoll 64, Lautstärke ab 66, laufende Spiele ab 67, „Foto machen“ ab 68). Ist ihr Betriebssystem
+   fehlen (Fotos ab Protokoll 64, Lautstärke ab 66, laufende Spiele ab 67, „Foto machen“ ab 68, Tricks aus dem Sitzen
+   ab 69, Pollens Folgen ab 71). Ist ihr Betriebssystem
    zu alt (ONNX Runtime unter 1.23), lehnt die Ente ein neues Daemon-Update selbst ab und nennt das OS-Update, das
    zuerst dran ist – dann zuerst das OS über Pollens Weg aktualisieren.
 6. **Laute** kommen dann aus der Ente selbst (ihre eigene Stimmbank), nicht mehr aus dem PC.

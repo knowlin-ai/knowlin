@@ -7,8 +7,7 @@ Aufrufen, die Knowlin an robotd, configd und updaterd schickt, kennt sie 28 (Abg
 (`photo.*`), Lautstärke und das Pflegeheft – das sagt der Verbindungstest über `fehlende_funktionen`.
 
 - `WonderduckSim` – im einfachen Simulator (Gelenkwinkel in der Konvention der Microduck, die Ansicht verschiebt sie auf
-  die Ruhelage der WonderDuck, `modell/wonderduck.py`). Ihr Physikmodell gibt es noch nicht als MJCF bei Knowlin –
-  „Echte Physik“ bleibt deshalb der Microduck vorbehalten.
+  die Ruhelage der WonderDuck, `modell/wonderduck.py`). Mit echter Physik (seit 0.57): `wonderduck_physik.py`.
 - Am echten Roboter: `RobotdBackend` wie bei der Microduck, nur mit eigenem Namen im Zustand. **Ungeprüft** – es gibt
   noch keine WonderDuck bei Knowlin.
 

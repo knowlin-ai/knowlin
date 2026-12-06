@@ -9,6 +9,33 @@ Simulator, in der Physik und gegen einen Test-Roboter geprüft, der wie `robotd`
 
 Abschnitte je Version: **Neu**, **Geändert**, **Behoben**, **Sicherheit**, **Nicht geprüft**.
 
+## 0.57.0 – 2026-12-06 – Wondi mit echter Physik, Microduck auf Protokoll 72
+
+### Neu
+- **WonderDuck mit echter Physik:** Seit dem 28.11. liegt Hiwonders Trainingspaket `Hiwonder/wonderduck_rl` öffentlich.
+  Knowlin lädt beim Umschalten auf „Simulator · Physik“ das Modell, 19 Kollisions-Meshes und die Lauf-Policy (≈ 35 MB,
+  fester Stand, jede Datei per sha256 geprüft; `modell/wonderduck_physik.py`), backt daraus nur die Kontaktkörper und
+  wechselt von selbst in die Physik (`backends/wonderduck_physik.py`). Wondi geht, dreht und steht mit Hiwonders eigener
+  Policy; Wohnung, Stürze, Ball und Würfel sind echt.
+- **Physik-Profil** (`physics/core.py` `Profil`, `wonderduck_profil()`): Modell, Grundstellung, Starthöhe, Zielglättung,
+  IMU-Lage und Servo-Verzug je Körper. Die Microduck läuft unverändert (`MICRODUCK`).
+- **Pollens Protokoll 72** (daemon 0.23.2): Hub-Tricks mit `entry_pose` „seated“ werden so eingetragen und starten aus
+  dem Sitzen, ohne dass Knowlin sie erst aufstehen lässt (v69); Pollens **Folgen** (Ente oder Person, v71) zählt zu
+  Pollens Spielen – solange es läuft, fängt Knowlin nichts Eigenes an. Der Verbindungstest nennt beides bei älteren Enten.
+- Website: WonderDuck-Seite nennt die echte Physik.
+
+### Geändert
+- Hiwonders Servo-Gesetz (reiner P-Regler mit Motorgegenspannung) ist als Positionsantrieb genähert (Steifigkeit 0,8,
+  Dämpfung +0,08, Höchstmoment 1,08 Nm) – mit Hiwonders `kp=50` ohne Motormodell fiel sie nach 0,2 s; so geht sie mit
+  0,15 m/s 1,1 m in 10 s geradeaus.
+- WonderDuck in der Physik: „Ruhe“ lässt sie stehen (keine Sitz-Policy); liegt sie, stellt Knowlin sie nach dem
+  Stopp-Fenster dort auf die Füße, wo sie liegt (keine Aufsteh-Policy) – nie stromlos, nie während der Not-Aus-Sperre.
+
+### Nicht geprüft
+- Wondis Physik am echten Roboter vergleichen (es gibt noch keine WonderDuck bei Knowlin).
+- Tricks aus dem Sitzen und Pollens Folgen an einer echten Microduck mit daemon 0.23.2.
+- Pollens neue Policies mit Schnabel (65 → 15) laufen am echten Roboter; die Physik am PC lehnt sie mit Grund ab.
+
 ## 0.56.2 – 2026-11-28 – Abgelehnter Schlüssel nervt nicht mehr, Updates beim Start, Website aktuell
 
 ### Geändert

@@ -260,7 +260,8 @@ export class RealDuck {
     if (!src) return null;
     const out = {};
     // Open Duck Mini (seit 0.38.4): Winkel kommen in der Konvention der Microduck – auf ihre Gelenke umrechnen
-    const um = this.head.von_microduck;
+    // WonderDuck mit echter Physik (seit 0.57): Winkel kommen schon in ihrer Ruhelage
+    const um = st.physik && st.physik.gelenke_echt ? null : this.head.von_microduck;
     names.forEach((n, i) => { out[n] = um ? um.ziel[i] + um.vorzeichen[i] * (src[i] - um.stand[i]) : src[i]; });
     if (this.head.antennen && st.antennen && st.antennen.length === 2) {
       this.head.antennen.forEach((n, i) => { out[n] = st.antennen[i]; });   // [rechts, links] wie bei Reachy Mini

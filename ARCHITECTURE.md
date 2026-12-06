@@ -25,6 +25,7 @@ Bewegung motion/engine.py (20 Hz, Sicherheit, Warteschlange)  motion/behaviors.p
          knowlets.py (Pakete packen/prüfen, nur Daten – Kern)  knowlet_hub.py (Hugging Face – Basis)
    │
 Körper   backends/sim.py (einfach)  backends/physics.py (MuJoCo + Pollens Policies)  backends/robotd.py (echt)
+         backends/wonderduck_physik.py (MuJoCo + Hiwonders Modell und Lauf-Policy, Profil in physics/core.py)
          backends/reachy*.py (Reachy Mini: Simulator, Pollens Daemon)  backends/open_duck.py (Open Duck Mini v2)
          backends/begleiter.py (weitere Enten im Simulator)  backends/lerobot.py (LeRobot-Roboter, seit 0.38.35)
          backends/so101.py (SO-101-Arm im Simulator, seit 0.38.47)  backends/stackchan.py (Stack-chan im Simulator, seit 0.38.58)  backends/bittle.py (Bittle X, seit 0.38.59)  backends/tischplatz.py (Tischroboter: Reachy, SO-101)

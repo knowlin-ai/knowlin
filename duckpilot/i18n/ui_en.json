@@ -4119,5 +4119,6 @@
  "schon da": "already there",
  "Die anderen Verkörperungen kennen noch keine eigenen Tricks.": "The other embodiments don't know any tricks of their own yet.",
  "Wissen, Vorlieben und Orte teilen alle Verkörperungen – was Quacki lernt, weiß Wondi auch. Tricks gehören einem Körper; zwischen Verkörperungen derselben Art (Microduck, WonderDuck, Open Duck) lassen sie sich übernehmen. Alles bleibt auf diesem PC.": "Knowledge, preferences and places are shared by all embodiments – what Quacki learns, Wondi knows too. Tricks belong to one body; between embodiments of the same kind (Microduck, WonderDuck, Open Duck) they can be taken over. Everything stays on this PC.",
- "Claude nimmt den API-Schlüssel nicht an – bis du einen neuen einträgst, gehen kurze Befehle wie „tanz“ oder „stopp“. System → Einstellungen → Claude.": "Claude doesn't accept the API key – until you enter a new one, short commands like “dance” or “stop” work. System → Settings → Claude."
+ "Claude nimmt den API-Schlüssel nicht an – bis du einen neuen einträgst, gehen kurze Befehle wie „tanz“ oder „stopp“. System → Einstellungen → Claude.": "Claude doesn't accept the API key – until you enter a new one, short commands like “dance” or “stop” work. System → Settings → Claude.",
+ "Hiwonders MuJoCo-Modell und Lauf-Policy – lädt beim ersten Mal (≈ 35 MB)": "Hiwonder's MuJoCo model and walking policy – loads the first time (≈ 35 MB)"
 }

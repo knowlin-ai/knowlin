@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from ... import settings as S
 from ...aio import spawn
 from ...modell.wonderduck import WonderduckModellStore, offline
+from ...modell.wonderduck_physik import WonderduckPhysikStore
 from ..runtime import Runtime
 from ..security import _json_body
 
@@ -31,17 +32,51 @@ class WonderduckDienst:
     def __init__(self, rt: Runtime) -> None:
         self.rt = rt
         self.store = WonderduckModellStore(S.settings_path().parent)
+        self.physik = WonderduckPhysikStore(S.settings_path().parent)      # seit 0.57: echte Physik
 
     def aktiv(self) -> bool:
         return getattr(self.rt.backend, "koerper_art", "") == ART
 
     def meldung(self) -> dict[str, Any]:
-        return {"type": "wonderduck", "modell": self.store.status()}
+        return {"type": "wonderduck", "modell": self.store.status(), "physik": self.physik.status()}
 
     def beim_zuweisen(self) -> None:
         """Die WonderDuck ist jetzt der Körper: fehlt ihr Modell, im Hintergrund holen."""
         if self.aktiv() and self.store.missing() and not self.store.job.get("laeuft"):
             spawn(self.laden())
+        if self.will_physik() and self.physik.missing() and not self.physik.job.get("laeuft"):
+            spawn(self.physik_laden())
+
+    def will_physik(self) -> bool:
+        """WonderDuck gewählt, Simulator mit echter Physik gewünscht (läuft gerade vielleicht noch der einfache)."""
+        c = self.rt.config
+        return c.modul == ART and c.backend == "sim" and bool(getattr(c, "sim_physik", False))
+
+    async def physik_laden(self, force: bool = False) -> None:
+        """Hiwonders Physik-Modell und Lauf-Policy holen; ist sie gewünscht, danach in die Physik wechseln."""
+        if self.physik.job.get("laeuft") or offline():
+            return
+        self.physik.job = {"laeuft": True, "text": "startet …", "fehler": None}
+        await self.rt.broadcast(self.meldung())
+        loop = asyncio.get_running_loop()
+
+        def melde(text: str) -> None:
+            self.physik.job = {"laeuft": True, "text": text, "fehler": None}
+            loop.call_soon_threadsafe(lambda: spawn(self.rt.broadcast(self.meldung())))
+
+        try:
+            res = await asyncio.to_thread(self.physik.ensure, melde, force)
+            self.physik.job = {"laeuft": False, "fehler": None, "text": "fertig" if res else "schon da"}
+            if self.will_physik() and not getattr(self.rt.backend, "runs_policies", False):
+                async with self.rt.reconfig_lock:
+                    await self.rt._swap_body()
+                await self.rt.broadcast(self.rt.init_message())
+        except Exception as exc:  # noqa: BLE001 – Laden darf nie den Rest stören
+            from ...fehlerort import einordnen
+
+            log.warning("WonderDuck-Physik nicht geladen: %s", exc)
+            self.physik.job = {"laeuft": False, "text": "fehlgeschlagen", "fehler": einordnen(exc, "GitHub")}
+        await self.rt.broadcast(self.meldung())
 
     async def laden(self, force: bool = False) -> None:
         if self.store.job.get("laeuft") or offline():
@@ -71,7 +106,7 @@ def register(app: FastAPI, runtime: Runtime) -> None:
 
     @app.get("/api/wonderduck")
     async def wonderduck_status() -> JSONResponse:
-        return JSONResponse({"ok": True, "aktiv": dienst.aktiv(), **dienst.store.status()})
+        return JSONResponse({"ok": True, "aktiv": dienst.aktiv(), **dienst.store.status(), "physik": dienst.physik.status()})
 
     @app.get("/api/modell/wonderduck.dpm")
     async def wonderduck_ansicht():
