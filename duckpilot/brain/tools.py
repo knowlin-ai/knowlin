@@ -38,7 +38,7 @@ from .tools_lab import (  # noqa: F401 – Werkzeuge der Trainingshalle, seit 0.
 from .tools_licht import LICHT_TOOL, LichtWerkzeuge
 from .tools_raum import RaumWerkzeuge
 from .tools_wissen import NACHSCHLAGEN_TOOL, WissenWerkzeuge
-from .tools_zubehoer import ZUBEHOER_TOOL, ZubehoerWerkzeuge
+from .tools_zubehoer import HUT_TOOL, ZUBEHOER_TOOL, ZubehoerWerkzeuge
 
 if TYPE_CHECKING:
     from .memory import Memory
@@ -553,7 +553,8 @@ BRAUCHT_EIGENSCHAFT = {"explore": {"tiefensensor"}, "karte": {"tiefensensor"}, "
                        "tictactoe": {"greifer"},
                        # seit 0.38.64: Laserpunkt und Mensch sieht der Körper nur mit eigener Kamera (Bello hat keine)
                        "laser_folgen": {"beine", "kamera"}, "mir_folgen": {"beine", "kamera"},
-                       "linie_folgen": {"beine", "kamera"}, "farbe_folgen": {"beine", "kamera"}}
+                       "linie_folgen": {"beine", "kamera"}, "farbe_folgen": {"beine", "kamera"},
+                       "hut": {"huete"}}                  # NFC-Hüte von Reachy Mini (0.59)
 # Drehen geht mit Beinen, Rädern oder einem drehbaren Körper (Reachy) – irgendeins davon reicht
 DREHEN = {"beine", "raeder", "koerperdrehung"}
 # Tanzen (seit 0.43 für jede Bauart): mit einem Kopf oder einem Arm – irgendeins davon reicht
@@ -573,9 +574,10 @@ def fehlt_dem_koerper(name: str, backend: Any) -> str | None:
         return f"{profil.name if profil else 'Dieser Körper'} hat keine Beine – laufen, schießen und aufheben geht nicht"
     if name in NUR_MICRODUCK and not (profil and profil.lab):            # Trainingshalle laut Profil (seit 0.38.35)
         return "Das gibt es nur für die Microduck (Pollens Policies und Trainingshalle)."
-    if name == "zubehoer" and not (profil and profil.zubehoer and hasattr(backend, "rollen_anlegen")):
+    rollen = bool(profil and "rollen" in profil.zubehoer)
+    if name == "zubehoer" and not (rollen and hasattr(backend, "rollen_anlegen")):
         return ("Das Zubehör (Rollen, Rennen, Polaroid) gibt es für die Microduck im einfachen Simulator – im "
-                "Physikmodell noch nicht, am Gerät ab Lieferung." if profil and profil.zubehoer
+                "Physikmodell noch nicht, am Gerät ab Lieferung." if rollen
                 else "Für diesen Körper gibt es kein Zubehör.")
     if name == "turn" and not DREHEN & eig:
         return "Dieser Körper kann sich nicht drehen."
@@ -670,7 +672,7 @@ class ToolRunner(LabWerkzeuge, RaumWerkzeuge, AbsichtWerkzeuge, ErinnerWerkzeuge
             tools = [*tools, FREE_TRAINING_TOOL]
         eig = self.engine.backend.eigenschaften()
         be = self.engine.backend                  # nur anbieten, was dieser Körper wirklich kann (seit 0.38.6 vollständig)
-        tools = [t for t in [*tools, ZUBEHOER_TOOL, ABLAUF_TOOL, NACHSCHLAGEN_TOOL] if fehlt_dem_koerper(t["name"], be) is None]   # Zubehör 0.47
+        tools = [t for t in [*tools, ZUBEHOER_TOOL, HUT_TOOL, ABLAUF_TOOL, NACHSCHLAGEN_TOOL] if fehlt_dem_koerper(t["name"], be) is None]   # Zubehör 0.47
         tools = [*tools, ABSICHT_TOOL, SELBSTBILD_TOOL]      # Aktionskatalog und Selbstbild (seit 0.38.43, G2)
         tools = [*tools, *ERINNER_TOOLS, WETTER_TOOL]        # Tagesrückblick und Weltbild (0.39), Wetter (0.40)
         if getattr(self, "haus", None) is not None:
@@ -807,6 +809,8 @@ class ToolRunner(LabWerkzeuge, RaumWerkzeuge, AbsichtWerkzeuge, ErinnerWerkzeuge
                 result = await self._haus(args or {})
             elif name == "zubehoer":
                 result = await self._zubehoer(args or {})
+            elif name == "hut":
+                result = self._hut(args or {})
             elif name == "ablauf":
                 result = await self._ablauf(args or {})
             elif name == "nachschlagen":

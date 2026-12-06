@@ -58,6 +58,7 @@ FAEHIGKEITEN: dict[str, str] = {
     "mikrofon": "Mikrofon am Körper.",
     "lautsprecher": "Lautsprecher am Körper.",
     "pollen_bewegungen": "Pollens Bewegungsbibliothek (Emotionen und Tänze des Reachy Mini).",
+    "huete": "NFC-Hüte aus Pollens Zubehörpaket wechseln die Figur (Reachy Mini, seit 0.59).",
 }
 # Eine eigene Stimme hat ein Körper mit Lautsprecher oder Stimmbank. Ohne (der Arm) spricht Knowlin für ihn – mit
 # seiner eigenen Stimme vom PC (seit 0.38.55, Entscheidung des Maintainers: „Knowlin kann für ihn sprechen“).
@@ -74,6 +75,7 @@ KURZ: dict[str, str] = {
     "schnabel": "mit dem Schnabel greifen", "arm": "einen Arm bewegen", "greifer": "greifen", "antennen": "Antennen bewegen",
     "augen_leds": "die Augen leuchten lassen", "led": "farbige LEDs leuchten lassen", "gesicht": "ein Gesicht zeigen", "beruehrung": "Berührung spüren", "stimmbank": "eigene Laute", "tiefensensor": "Abstände messen",
     "kamera": "sehen", "mikrofon": "hören", "lautsprecher": "Töne ausgeben", "pollen_bewegungen": "Pollens Bewegungen abspielen",
+    "huete": "Hüte tragen, die die Figur wechseln",
 }
 assert KURZ.keys() == FAEHIGKEITEN.keys()
 # Wie der Körper gerade betrieben wird – kommt zur Laufzeit dazu, steht nicht im Profil.
@@ -113,7 +115,7 @@ class Koerper:
     schnittstelle: str = SCHNITTSTELLE
     eingebaut: bool = False                 # gehört zu Knowlin selbst (sonst Erweiterung aus einem Paket)
     lab: bool = False                       # hat eine Trainingshalle (Policies vom Hub, Parcours, Training, Akrobatik)
-    zubehoer: tuple[str, ...] = ()          # Zubehör des Herstellers, das Knowlin kennt (seit 0.47: „rollen“, „polaroid“)
+    zubehoer: tuple[str, ...] = ()          # Zubehör des Herstellers, das Knowlin kennt (0.47: „rollen“, „polaroid“; 0.59: „huete“)
 
     @property
     def koerper_zustand(self) -> str:
@@ -164,9 +166,9 @@ EINGEBAUT: tuple[Koerper, ...] = (
             echt="Pollens robotd (JSON-RPC)", quelle="https://github.com/pollen-robotics/microduck",
             lizenz="Apache-2.0", eingebaut=True, lab=True, zubehoer=("rollen", "polaroid")),
     Koerper("reachy_mini", "Reachy Mini", "Pollen Robotics / Hugging Face", "stationaer",
-            frozenset({"kopf", "antennen", "koerperdrehung", "kamera", "mikrofon", "lautsprecher", "pollen_bewegungen"}),
+            frozenset({"kopf", "antennen", "koerperdrehung", "kamera", "mikrofon", "lautsprecher", "pollen_bewegungen", "huete"}),
             "duckpilot.backends:baue_reachy_mini", echt="Pollens Daemon (HTTP)",
-            quelle="https://github.com/pollen-robotics/reachy_mini", lizenz="Apache-2.0", eingebaut=True),
+            quelle="https://github.com/pollen-robotics/reachy_mini", lizenz="Apache-2.0", eingebaut=True, zubehoer=("huete",)),
     Koerper("open_duck_mini", "Open Duck Mini v2", "Open-Source-Selbstbau (apirrone)", "ente",
             frozenset({"beine", "kopf", "antennen", "stimmbank", "kamera", "mikrofon", "lautsprecher", "augen_leds"}),
             "duckpilot.backends:baue_open_duck", skills=("sit_toggle", "kick_left", "kick_right"),

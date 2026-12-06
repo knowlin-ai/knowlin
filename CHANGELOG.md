@@ -9,6 +9,34 @@ Simulator, in der Physik und gegen einen Test-Roboter geprüft, der wie `robotd`
 
 Abschnitte je Version: **Neu**, **Geändert**, **Behoben**, **Sicherheit**, **Nicht geprüft**.
 
+## 0.59.0 – 2026-12-06 – Reachy mit NFC-Hüten, schnellerer Start, Export für LeRobot 0.7
+
+### Neu
+- **NFC-Hüte für Reachy Mini** (Pollens Zubehörpaket, „Level Up“): Kochmütze, Krone und Piratenhut. Mit Hut wird Reachy
+  zur Figur auf dem Hut (Chef Bot Appétit, Queen Antennette, Captain Circuit) – nur der Ton ändert sich, Wissen, Werte
+  und Sicherheitsregeln bleiben. Im Simulator per Knopf (Steuern → Zubehör) oder Sprache („Setz die Krone auf“,
+  „Hut ab“, auch ohne KI), der Hut sitzt sichtbar in der 3D-Ansicht. Am echten Reachy setzt der Mensch den Hut auf;
+  Knowlin fragt Pollens Leser alle zwei Sekunden (`GET /api/nfc/tag`) und erkennt die drei Figuren am Text auf dem Tag
+  (`huete.py`, `backends/reachy_huete.py`, Eigenschaft `huete`, Werkzeug `hut`).
+- Website: Reachy-Mini-Seite nennt die Hüte.
+
+### Geändert
+- **Schnellerer Start:** numpy wird erst beim ersten Rechnen geladen, nicht mehr beim Start (`spaeter_laden.py`;
+  Ari-Lernen, Ari-Kinematik, Modellansicht, Lernen am PC). Ein Test hält das fest.
+- **Export für LeRobot 0.7:** `nach_lerobot.py` und `info.json` folgen dem Datensatz-Format v3.0 (`codebase_version`
+  „v3.0“, `robot_type` „so101_follower“, Bildachsen `height/width/channels`), abgeglichen mit LeRobots Quelltext.
+- Zubehör-Seite zeigt je Körper nur dessen Zubehör (Microduck: Rollen, Rennen, Polaroid; Reachy: Hüte).
+
+### Sicherheit
+- Pollens Leser meldet jede Karte am Kopf, auch Bank- oder Fahrkarten mit Seriennummer. Knowlin behält davon nichts:
+  erkannt werden nur die drei Hüte, Seriennummer und Inhalt fremder Karten werden weder gespeichert noch angezeigt.
+
+### Nicht geprüft
+- Hüte am echten Reachy Mini: Wie Pollens Unterhaltungs-App die Figur auf den Hut schreibt, steht nicht in Pollens Doku –
+  Knowlin erkennt sie am Figurennamen im Text. Ohne Leser (ältere Daemons) gibt es keine Hüte.
+- `nach_lerobot.py` mit installiertem LeRobot 0.7 (abgeglichen nur mit dem Quelltext).
+- Pollens Hoverboard (Räder für Reachy Mini): noch keine öffentliche Schnittstelle – kommt, wenn Pollen sie veröffentlicht.
+
 ## 0.58.0 – 2026-12-06 – Ari mit zwei Kameras und Bildern für LeRobot
 
 ### Neu

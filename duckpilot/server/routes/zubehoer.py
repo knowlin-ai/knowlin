@@ -6,6 +6,8 @@
   misst der Dienst aus der gemeldeten Lage; Meldungen gehen als `{"type": "rennen"}` an alle Fenster. Zur Bestzeit
   wird der Weg gespeichert – beim nächsten Mal fährt die Geisterente mit (nur gezeichnet).
 - `POST /api/zubehoer/polaroid` – das Polaroid an den Kopf halten: wovon träumt sie? (`traum.py`)
+- `POST /api/zubehoer/hut` `{hut: koch|krone|pirat|null}` – Reachy Mini: NFC-Hut auf- oder absetzen (nur im Simulator,
+  seit 0.59; `backends/reachy_huete.py`). `GET` meldet unter `huete`, welche es gibt und welcher auf dem Kopf ist.
 
 Sicherheit: kein Rennen in der Sperre nach dem Not-Aus, nicht hochgehoben, nicht gestürzt. Der Not-Aus bricht das
 selbst fahrende Rennen ab wie jedes Verhalten; ein Sturz beendet die Fahrt ohne Zeit.
@@ -46,10 +48,26 @@ class ZubehoerDienst:
     def grund(self) -> str | None:
         return fehlt_dem_koerper("zubehoer", self.rt.backend)
 
+    def huete(self) -> dict[str, Any] | None:
+        be = self.rt.backend
+        if "huete" not in be.eigenschaften():
+            return None
+        from ...huete import HUETE
+
+        return {"liste": [{"id": k, "name": h["name"], "figur": h["figur"]} for k, h in HUETE.items()],
+                "hut": getattr(be, "hut", None), "von_hand": bool(getattr(be, "hut_von_hand", False))}
+
+    def hut(self, hut: Any) -> dict[str, Any]:
+        if self.huete() is None:
+            return {"ok": False, "fehler": "Hüte gibt es für Reachy Mini (Pollens Zubehörpaket)."}
+        r = self.rt.backend.hut_aufsetzen(hut if isinstance(hut, str) and hut else None)
+        return {"ok": r.accepted, "text": r.reason or "", **({} if r.accepted else {"fehler": r.reason}),
+                "huete": self.huete()}
+
     def stand(self) -> dict[str, Any]:
         st = self.rt.backend.state()
         f = self.fahrt
-        return {"ok": True, "verfuegbar": self.grund() is None, "grund": self.grund(),
+        return {"ok": True, "verfuegbar": self.grund() is None, "grund": self.grund(), "huete": self.huete(),
                 "zubehoer": getattr(st, "zubehoer", {}) or {}, "tore": R.tore(), "bestzeiten": self.best.ueberblick(),
                 "arten": R.ART_NAME, "laeuft": None if f is None else {"art": f.art, "naechstes": f.naechstes,
                                                                     "gestartet": f.start_t is not None}}
@@ -172,6 +190,10 @@ def register(app: FastAPI, runtime: Runtime) -> None:
         if body.get("aktion") == "stopp":
             return _antwort(await dienst.rennen_stopp())
         return _antwort(await dienst.rennen_start(selbst=body.get("selbst", True) is not False))
+
+    @app.post("/api/zubehoer/hut")
+    async def zubehoer_hut(request: Request) -> JSONResponse:
+        return _antwort(dienst.hut((await _json_body(request)).get("hut")))
 
     @app.post("/api/zubehoer/polaroid")
     async def zubehoer_polaroid(request: Request) -> JSONResponse:

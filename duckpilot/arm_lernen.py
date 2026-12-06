@@ -30,9 +30,10 @@ import random
 from pathlib import Path
 from typing import Any, Callable
 
-import numpy as np
-
 from . import arm_kinematik as K
+from .spaeter_laden import numpy_spaeter
+
+np = numpy_spaeter(globals())     # beim Start nicht laden (0.59)
 
 SCHRITT_S = 0.15            # Regeltakt (wie das Vormachen: etwa 7 Ziele je Sekunde)
 MAX_SCHRITT = 0.02          # m je Takt und Achse

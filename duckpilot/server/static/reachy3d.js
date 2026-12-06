@@ -4,6 +4,7 @@
 // Koordinaten wie in duck3d.js: Simulator x = vorn, y = links, z = oben → three.js X = x, Y = z, Z = -y.
 import * as THREE from './vendor/three.module.min.js';
 import { allesVerschmelzen, rundKasten, stoff, teil } from './formen3d.js';
+import { hutBauen } from './reachy_huete3d.js';
 
 const F = {
   // Farben wie Pollens Gerät: weiße Schalen, Brillenaugen, metallene Stangen (seit 0.38.18 ohne dunkles Visier)
@@ -103,6 +104,13 @@ export class Reachy {
     const ant = st.antennen && st.antennen.length === 2 ? st.antennen : [-0.1745, 0.1745];
     for (let i = 0; i < 2; i++) this._ant[i] += (ant[i] - this._ant[i]) * k;
 
+    const hut = (st.zubehoer && st.zubehoer.hut) || null;             // NFC-Hut (seit 0.59)
+    if (hut !== this._hut) {
+      if (this._hutTeil) this.headRoll.remove(this._hutTeil);
+      this._hut = hut;
+      this._hutTeil = hutBauen(hut);
+      if (this._hutTeil) this.headRoll.add(this._hutTeil);
+    }
     const L = this._lage;
     const schlaf = st.sitting || !st.powered ? -0.03 : 0;
     this.kopfHoch.position.y = KOPF_Y + L.z + schlaf;

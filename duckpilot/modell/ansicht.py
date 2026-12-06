@@ -23,7 +23,10 @@ import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import numpy as np
+from ..spaeter_laden import numpy_spaeter
+
+np = numpy_spaeter(globals())     # beim Start nicht laden (0.59)
+
 
 JOINT_NAMES = [
     "left_hip_yaw", "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle",

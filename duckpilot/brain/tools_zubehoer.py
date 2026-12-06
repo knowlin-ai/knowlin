@@ -22,6 +22,19 @@ ZUBEHOER_TOOL = {
         "required": ["aktion"]},
 }
 
+HUT_TOOL = {
+    "name": "hut",
+    "description": "NFC-Hüte von Reachy Mini (Pollens Zubehörpaket): Mit Hut wird er zur Figur auf dem Hut – Kochmütze = "
+    "Chef Bot Appétit, Krone = Queen Antennette, Piratenhut = Captain Circuit; ohne Hut ist er wieder er selbst. "
+    "aufsetzen mit hut (koch, krone, pirat), absetzen, oder welcher = was gerade auf dem Kopf ist. Aufsetzen geht nur im "
+    "Simulator – am echten Reachy setzt der Mensch den Hut auf.",
+    "input_schema": {"type": "object", "properties": {
+        "aktion": {"type": "string", "enum": ["aufsetzen", "absetzen", "welcher"]},
+        "hut": {"type": "string", "enum": ["koch", "krone", "pirat"]}},
+        "required": ["aktion"]},
+}
+_HUT_WORTE = (("koch", r"koch\w*"), ("krone", r"krone"), ("pirat", r"pirat\w*"))
+
 # Ohne Sprachmodell: kurze, eindeutige Sätze (kein „Rolle“ – das ist der Trick „roulade“)
 _BEFEHLE: tuple[tuple[str, str], ...] = (
     (r"\b(rollen|rollschuhe?)\s+(ab|weg|abnehmen|runter)\b|\bnimm\b.*\brollen\b.*\bab\b", "rollen_ab"),
@@ -33,6 +46,20 @@ _BEFEHLE: tuple[tuple[str, str], ...] = (
 )
 
 
+def hut_befehl(text: str) -> dict[str, Any] | None:
+    """„Setz die Krone auf“, „Hut ab“, „welchen Hut hast du auf?“ → Eingabe für `hut`; sonst None."""
+    t = " ".join((text or "").lower().split())
+    if re.search(r"\bhut\s+ab\b|\b(nimm|setz)\w*\b.*\b(hut|mütze|krone)\b.*\bab\b", t):
+        return {"aktion": "absetzen"}
+    if re.search(r"\bwelche[nrs]?\s+hut\b|\bwas\s+hast du auf\b", t):
+        return {"aktion": "welcher"}
+    if re.search(r"\b(setz|zieh)\w*\b.*\bauf\b", t):
+        for hut, wort in _HUT_WORTE:
+            if re.search(rf"\b{wort}\b|\b{wort}(mütze|hut)\b", t):
+                return {"aktion": "aufsetzen", "hut": hut}
+    return None
+
+
 def befehl(text: str) -> str | None:
     t = " ".join((text or "").lower().split())
     for muster, aktion in _BEFEHLE:
@@ -42,6 +69,19 @@ def befehl(text: str) -> str | None:
 
 
 class ZubehoerWerkzeuge:
+    def _hut(self, a: dict[str, Any]) -> dict[str, Any]:
+        from ..huete import hut_text
+
+        be = self.engine.backend
+        aktion = str(a.get("aktion") or "")
+        if aktion == "welcher":
+            hut = getattr(be, "hut", None)
+            return {"ok": True, "text": f"Auf dem Kopf: {hut_text(hut)}", "hut": hut}
+        if aktion not in ("aufsetzen", "absetzen"):
+            return {"ok": False, "fehler": "aktion: aufsetzen, absetzen oder welcher"}
+        r = be.hut_aufsetzen(a.get("hut") if aktion == "aufsetzen" else None)
+        return {"ok": r.accepted, "text": r.reason or "", **({} if r.accepted else {"fehler": r.reason})}
+
     async def _zubehoer(self, a: dict[str, Any]) -> dict[str, Any]:
         aktion = str(a.get("aktion") or "")
         be = self.engine.backend
@@ -64,14 +104,17 @@ class ZubehoerWerkzeuge:
         return {"ok": False, "fehler": "aktion: rollen_an, rollen_ab, ducken, aufrichten, rennen oder polaroid"}
 
     async def _zubehoer_befehl(self, text: str) -> dict[str, Any] | None:
-        """„Rollen an“, „fahr Rollschuh“, „Arena-Rennen“, „wovon träumst du?“ → Werkzeug; sonst None."""
+        """„Rollen an“, „fahr Rollschuh“, „Arena-Rennen“, „wovon träumst du?“, Hüte (Reachy) → Werkzeug; sonst None."""
+        be = self.engine.backend
+        hut = hut_befehl(text) if "huete" in be.eigenschaften() else None
+        if hut is not None:                             # Reachy Mini mit Hüten (seit 0.59)
+            return await self.run("hut", hut)
         aktion = befehl(text)
         if aktion is None:
             return None
         from .. import koerper
 
-        be = self.engine.backend
         profil = koerper.zu_zustand(getattr(be, "koerper_art", "") or koerper.holen("duckpilot").koerper_zustand)
-        if not (profil and profil.zubehoer):            # andere Körper: kein Zubehör – der Satz geht weiter ans Übliche
+        if not (profil and "rollen" in profil.zubehoer):   # andere Körper: kein Rollen-Zubehör – der Satz geht weiter
             return None
         return await self.run("zubehoer", {"aktion": aktion})       # im Physikmodell sagt `run`, warum nicht

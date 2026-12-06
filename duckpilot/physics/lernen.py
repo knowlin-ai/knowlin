@@ -63,7 +63,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+from ..spaeter_laden import numpy_spaeter
+
+np = numpy_spaeter(globals())     # beim Start nicht laden (0.59)
+
 
 log = logging.getLogger(__name__)
 

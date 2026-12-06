@@ -31,7 +31,7 @@ SKRIPT = '''"""Baut aus Knowlins Export einen LeRobot-Datensatz (mit Bildern, we
     pip install lerobot
     python nach_lerobot.py --repo-id <name>/<datensatz> [--ziel ordner] [--hochladen]
 
-Nicht mit jeder LeRobot-Version geprüft: Ältere Versionen haben `lerobot.common.datasets`, neuere `lerobot.datasets`.
+Abgeglichen mit LeRobot 0.7 (Datensatz v3.0, Quelltext am 06.12.2026); ältere Versionen haben `lerobot.common.datasets`.
 """
 import argparse
 import json
@@ -110,7 +110,7 @@ def paket(beispiele: list[dict[str, Any]], aufgabe: dict[str, str], version: str
                                  ensure_ascii=False))
     namen = [f"{g}.pos" for g in GELENKE]
     info = {
-        "codebase_version": "v2.1", "robot_type": "so101_follower", "fps": FPS,
+        "codebase_version": "v3.0", "robot_type": "so101_follower", "fps": FPS,
         "total_episodes": len(zeilen), "total_frames": frames, "total_tasks": 1,
         "features": {
             "observation.state": {"dtype": "float32", "shape": [len(GELENKE)], "names": namen},
@@ -123,7 +123,7 @@ def paket(beispiele: list[dict[str, Any]], aufgabe: dict[str, str], version: str
     if bilder is not None:
         for k in KAMERAS:
             info["features"][f"observation.images.{k}"] = {"dtype": "image", "shape": [HOEHE, BREITE, 3],
-                                                           "names": ["height", "width", "channel"]}
+                                                           "names": ["height", "width", "channels"]}
     liesmich = (
         "# Ari – Beispiele aus Knowlin\n\n"
         f"Aufgabe: {task}\n\n{len(zeilen)} Beispiele, {frames} Takte, {FPS} Takte je Sekunde, "

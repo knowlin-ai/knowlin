@@ -344,6 +344,9 @@ class DuckAgent:
         gestalt = getattr(self, "gestalt", None)          # Eigenheiten der Gestalt (seit 0.38.10)
         if callable(gestalt):
             goofy += gestalt() or ""
+        from ..huete import hut_prompt
+
+        goofy += hut_prompt(getattr(st, "zubehoer", None))     # NFC-Hut auf dem Kopf: Ton der Figur (seit 0.59)
         if getattr(self.config, "sprache", "de") == "en":
             sprache = SPRACHE_EN.format(length=LENGTH_CHAT_EN if chatty else LENGTH_SHORT_EN)
         else:

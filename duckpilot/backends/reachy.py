@@ -37,6 +37,7 @@ from typing import Any
 from ..api import NICHT_OHNE_BEINE, DuckBackend, DuckState, Head, IntentResult, Perception, Pose, Twist, wrap_angle
 from .reachy_apps import PollenApps
 from .reachy_ausdruck import ANTENNE_RUHE, ANTENNE_SCHLAF, SCHLAF_LAGE, Aufnahme, Ausdruck, antennen_aus_mund
+from .reachy_huete import ABFRAGE_S, HutMixin, hut_aus_tag
 from .reachy_kinematik import GRENZE as _GRENZE
 from .reachy_kinematik import begrenzen, gerundet
 from .sim import SimBackend
@@ -75,7 +76,7 @@ def zusammen(basis: dict[str, float], zusatz: dict[str, float]) -> dict[str, flo
     return begrenzen({k: basis.get(k, 0.0) + zusatz.get(k, 0.0) for k in _GRENZE})
 
 
-class ReachyMiniSim(TischPlatz, SimBackend):
+class ReachyMiniSim(HutMixin, TischPlatz, SimBackend):
     """Reachy Mini im Simulator von duckpilot (gleiches Wohnzimmer, gleiche Dinge, Kamera statt Tiefensensor)."""
 
     koerper_art = "reachy_mini"
@@ -99,7 +100,7 @@ class ReachyMiniSim(TischPlatz, SimBackend):
 
     # ── Körper ───────────────────────────────────────────────────────────
     def eigenschaften(self) -> frozenset[str]:
-        return EIGENSCHAFTEN | {"simulator", "zuruecksetzen"}
+        return EIGENSCHAFTEN | {"simulator", "zuruecksetzen", "huete"}     # NFC-Hüte (0.59)
 
     def angesprochen(self) -> None:
         """Jemand wendet sich ihm zu – wach bleiben bzw. aufwachen (seit 0.40)."""
@@ -215,6 +216,7 @@ class ReachyMiniSim(TischPlatz, SimBackend):
             lage = gerundet(zusammen(kopf_ziel(st.head, st.pose), self._zusatz), 4)
         st.kopf_lage = {**lage, "koerper": round(wrap_angle(self.yaw - self.yaw0), 4)}
         st.stand_z, st.standflaeche = round(self.stand_z, 4), self.standflaeche
+        st.zubehoer = self.hut_zubehoer()
         return st
 
     def fassung(self, skill: str) -> dict[str, str]:
@@ -225,7 +227,7 @@ class ReachyMiniSim(TischPlatz, SimBackend):
         self.yaw0 = yaw
 
 
-class ReachyMiniDaemon(DuckBackend):
+class ReachyMiniDaemon(HutMixin, DuckBackend):
     """Der echte Reachy Mini über Pollens Daemon (REST). Ungetestet an echter Hardware – „help wanted“.
 
     Kopf, Körperdrehung und Antennen gehen als `set_target` (bis 20× je Sekunde, nur wenn sich etwas ändert), Zustand
@@ -234,6 +236,7 @@ class ReachyMiniDaemon(DuckBackend):
 
     name = "reachy_mini"
     koerper_art = "reachy_mini"
+    hut_von_hand = False                            # den Hut setzt der Mensch auf – Pollens Leser meldet ihn
 
     def __init__(self, adresse: str = "http://localhost:8000", timeout: float = 2.0) -> None:
         super().__init__()
@@ -262,9 +265,11 @@ class ReachyMiniDaemon(DuckBackend):
         self._app_abfrage = 0.0
         self._angesprochen = time.monotonic()
         self._auto_schlaf = False                   # selbst eingeschlafen – nur dann weckt eine Ansprache ihn wieder
+        self._leser = False                         # Pollens NFC-Leser im Kopf (Zubehörpaket) antwortet
+        self._hut_abfrage = 0.0
 
     def eigenschaften(self) -> frozenset[str]:
-        return EIGENSCHAFTEN
+        return EIGENSCHAFTEN | {"huete"} if self._leser else EIGENSCHAFTEN
 
     def skills(self) -> list[str]:
         return []
@@ -339,6 +344,9 @@ class ReachyMiniDaemon(DuckBackend):
                         await self.apps.status()
                     except Exception:  # noqa: BLE001 – ältere Daemons ohne Apps
                         self.apps.laufend = None
+                if time.monotonic() > self._hut_abfrage:          # NFC-Hut auf dem Kopf? (alle 2 s, seit 0.59)
+                    self._hut_abfrage = time.monotonic() + ABFRAGE_S
+                    await self._hut_lesen()
                 await self._senden()
                 await self._muede()
             except asyncio.CancelledError:
@@ -347,6 +355,17 @@ class ReachyMiniDaemon(DuckBackend):
                 self._verbunden, self.fehler = False, f"Reachy Mini nicht erreichbar: {exc}"
                 await asyncio.sleep(1.0)
             await asyncio.sleep(0.05)
+
+    async def _hut_lesen(self) -> None:
+        """Pollens Leser fragen, ob ein Hut auf dem Kopf ist. Ohne Leser (ältere Daemons, kein Zubehör): keine Hüte.
+        Von fremden Karten bleibt nichts hängen – nur der Hut-Schlüssel (`reachy_huete.hut_aus_tag`)."""
+        try:
+            tag = await self._rufen("GET", "/api/nfc/tag")
+            status = await self._rufen("GET", "/api/nfc/status")
+            self._leser = bool(isinstance(status, dict) and status.get("connected") and status.get("enabled"))
+        except Exception:  # noqa: BLE001 – ohne Leser: kein Hut
+            self._leser, tag = False, None
+        self._hut_wechseln(hut_aus_tag(tag) if self._leser else None)
 
     async def _muede(self) -> None:
         """Zehn Minuten ohne Ansprache: schlafen gehen wie in Pollens App (nicht während einer Aufnahme oder App)."""
@@ -400,7 +419,7 @@ class ReachyMiniDaemon(DuckBackend):
             yaw=koerper, head=Head(0.0, lage["pitch"], lage["yaw"], lage["roll"]),
             mouth=self._mund, powered=self._wach, enabled=self._wach, sitting=not self._wach,
             antennen=[float(a) for a in ant[:2]], perception=Perception(source="reachy_mini"),
-            kopf_lage={**lage, "koerper": koerper},
+            kopf_lage={**lage, "koerper": koerper}, zubehoer=self.hut_zubehoer(),
             limited_by=[self.fehler] if self.fehler else [],
         )
 

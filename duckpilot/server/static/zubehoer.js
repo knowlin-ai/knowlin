@@ -144,9 +144,39 @@ export function initZubehoer({ $, api, toast, showView }) {
   };
   const fehler = (r) => toast(tr((r && r.fehler) || 'Das ging nicht'), true);
 
+  // Hüte von Reachy Mini (seit 0.59): Knöpfe im Simulator, am Gerät nur anzeigen, was Pollens Leser meldet
+  let hutKey = null;
+  const zeigeHut = (h) => {
+    if (!h) return;
+    const key = `${h.hut}${h.von_hand}`;
+    if (key === hutKey) return;
+    hutKey = key;
+    const auf = (h.liste || []).find((x) => x.id === h.hut);
+    $('zb-hut-stand').textContent = auf ? `${tr(auf.name)} – ${auf.figur}` : tr(h.hut ? 'Unbekannter Hut' : 'Kein Hut');
+    $('zb-hut-echt').hidden = !!h.von_hand;
+    const knoepfe = h.von_hand ? [...(h.liste || []).map((x) => [x.id, `${tr(x.name)} (${x.figur})`]), ['', tr('Hut ab')]] : [];
+    $('zb-hut-knoepfe').replaceChildren(...knoepfe.map(([id, text]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = text;
+      b.setAttribute('aria-pressed', String((id || null) === (h.hut || null)));
+      b.addEventListener('click', async () => {
+        const r = await api('/api/zubehoer/hut', 'POST', { hut: id || null }).catch((e) => ({ fehler: e.message }));
+        if (!r || r.ok === false) fehler(r); else { toast(tr(r.text)); zeigeHut(r.huete); }
+      });
+      return b;
+    }));
+  };
+
   async function laden() {
     stand = await api('/api/zubehoer').catch(() => null);
     if (!stand) return;
+    const huete = !!stand.huete;                       // Reachy Mini: nur die Hüte; Microduck: Rollen, Rennen, Polaroid
+    document.querySelectorAll('[data-zb]').forEach((el) => { el.hidden = (el.dataset.zb === 'huete') !== huete; });
+    hutKey = null;
+    zeigeHut(stand.huete);
+    if (huete) { $('zb-grund').hidden = true; return; }
     $('zb-grund').hidden = stand.verfuegbar;
     $('zb-grund').textContent = stand.grund ? tr(stand.grund) : '';
     for (const id of ['zb-rollen-an', 'zb-rennen-selbst', 'zb-rennen-lenken', 'zb-polaroid-halten', 'zb-polaroid-foto']) $(id).disabled = !stand.verfuegbar;
@@ -190,7 +220,12 @@ export function initZubehoer({ $, api, toast, showView }) {
     if (!r || r.ok === false) fehler(r);
   });
 
-  window.addEventListener('knowlin:state', (ev) => { if (!d3) drei.strecke(null); zeigeRollen((ev.detail || {}).zubehoer); });
+  window.addEventListener('knowlin:state', (ev) => {
+    const z = (ev.detail || {}).zubehoer;
+    if (stand && stand.huete) { zeigeHut({ ...stand.huete, hut: (z && z.hut) || null }); return; }
+    if (!d3) drei.strecke(null);
+    zeigeRollen(z);
+  });
   window.addEventListener('knowlin:zubehoer', (ev) => {
     const m = ev.detail || {};
     if (m.type === 'polaroid') {

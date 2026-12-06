@@ -29,7 +29,8 @@ async def _fahren(sim: SimBackend, twist: Twist, sekunden: float) -> None:
 
 def test_nur_die_microduck_hat_das_zubehoer():
     assert set(K.holen("duckpilot").zubehoer) == {"rollen", "polaroid"}
-    assert all(not k.zubehoer for k in K.alle() if k.id != "duckpilot")
+    assert K.holen("reachy_mini").zubehoer == ("huete",)             # NFC-Hüte (0.59)
+    assert all(not k.zubehoer for k in K.alle() if k.id not in ("duckpilot", "reachy_mini"))
     assert K.holen("duckpilot").als_dict()["zubehoer"] == ["rollen", "polaroid"]
 
 

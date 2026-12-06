@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import functools
 import math
-
-import numpy as np
+from typing import Any
 
 from .arm import GRENZEN, POSEN
+from .spaeter_laden import numpy_spaeter
+
+np = numpy_spaeter(globals())     # beim Start nicht laden (0.59)
 
 # (Name, Elternindex, Lage, Drehung w x y z, Gelenk) – so101_new_calib.xml
 KETTE = (
@@ -49,15 +51,20 @@ def _rz(a: float) -> np.ndarray:
     return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
 
 
-_R = [_rot(q) for _, _, _, q, _ in KETTE]
-_P = [np.array(p) for _, _, p, _, _ in KETTE]
+_KETTE_NP: list[tuple[Any, Any]] = []        # (Drehung, Lage) je Glied – beim ersten Rechnen gebaut (numpy später)
+
+
+def _kette() -> list[tuple[Any, Any]]:
+    if not _KETTE_NP:
+        _KETTE_NP.extend((_rot(q), np.array(p)) for _, _, p, q, _ in KETTE)
+    return _KETTE_NP
 
 
 def rahmen(gelenke: dict[str, float]) -> tuple[np.ndarray, np.ndarray]:
     """Lage und Drehung des Greifers (nach dem Handgelenk-Drehen) im Sockelrahmen. Winkel in Grad."""
     R = np.eye(3)
     p = np.zeros(3)
-    for (_, _, _, _, gelenk), Ri, Pi in zip(KETTE, _R, _P):
+    for (_, _, _, _, gelenk), (Ri, Pi) in zip(KETTE, _kette()):
         p = p + R @ Pi
         R = R @ Ri @ _rz(math.radians(float(gelenke.get(gelenk, 0.0))))
     return p, R

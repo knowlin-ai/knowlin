@@ -4129,5 +4129,18 @@
  "Erst ein Beispiel aufnehmen – ältere Beispiele haben keine gemerkte Ansicht": "Record an example first – older examples have no saved view",
  "Kamerabilder fertig – das ZIP lädt.": "Camera images ready – the ZIP is downloading.",
  "Bilder gingen nicht": "Images failed",
- "Bild nicht gespeichert": "Image not saved"
+ "Bild nicht gespeichert": "Image not saved",
+ "Pollens Zubehörpaket für Reachy Mini: Hüte mit NFC-Tag. Mit Hut wird Reachy zur Figur auf dem Hut, ohne Hut ist er wieder er selbst.": "Pollen's accessory pack for Reachy Mini: hats with an NFC tag. With a hat on, Reachy becomes the character on the hat; without it, he is himself again.",
+ "Was liest der Hut-Leser?": "What does the hat reader read?",
+ "Am echten Reachy fragt Knowlin Pollens Leser alle zwei Sekunden, was auf dem Kopf liegt. Erkannt werden nur die drei Hüte. Hält jemand eine andere Karte an den Kopf (auch eine Bank- oder Fahrkarte), merkt sich Knowlin davon nichts – keine Seriennummer, kein Inhalt.": "On the real Reachy, Knowlin asks Pollen's reader every two seconds what is on the head. Only the three hats are recognised. If someone holds another card to the head (even a bank or transit card), Knowlin keeps nothing of it – no serial number, no content.",
+ "Hüte": "Hats",
+ "Kochmütze, Krone oder Piratenhut: Mit Hut spricht Reachy wie die Figur darauf. Nur der Ton ändert sich – Wissen, Werte und Sicherheitsregeln bleiben dieselben. Per Sprache: „Setz die Krone auf“, „Hut ab“.": "Chef's hat, crown or pirate hat: with a hat on, Reachy talks like the character on it. Only the tone changes – knowledge, values and safety rules stay the same. By voice: “Put on the crown”, “Hat off”.",
+ "Kein Hut": "No hat",
+ "Am echten Reachy setzt du den Hut selbst auf – Knowlin sieht über Pollens Leser, welcher es ist.": "On the real Reachy you put the hat on yourself – Knowlin sees through Pollen's reader which one it is.",
+ "Unbekannter Hut": "Unknown hat",
+ "Hut ab": "Hat off",
+ "Kochmütze": "Chef's hat",
+ "Krone": "Crown",
+ "Piratenhut": "Pirate hat",
+ "Hut ab – wieder ich selbst": "Hat off – myself again"
 }

@@ -1,9 +1,16 @@
           <div data-part="zubehoer" hidden>
             <header class="page-head">
               <h2>Zubehör</h2>
-              <p>Pollens Zubehörpaket für die Microduck: Rollen zum Anklemmen, eine Rennrunde mit Zeitmessung und das NFC-Polaroid.
+              <p data-zb="huete" hidden>Pollens Zubehörpaket für Reachy Mini: Hüte mit NFC-Tag. Mit Hut wird Reachy zur Figur auf dem Hut,
+                ohne Hut ist er wieder er selbst.</p>
+              <p data-zb="rollen">Pollens Zubehörpaket für die Microduck: Rollen zum Anklemmen, eine Rennrunde mit Zeitmessung und das NFC-Polaroid.
                 Vorerst im einfachen Simulator – im Physikmodell gibt es noch keine Rollen, am Gerät kommt alles mit der Lieferung.</p>
-              <details class="explain"><summary>Was passiert mit dem Polaroid-Bild?</summary>
+              <details class="explain" data-zb="huete" hidden><summary>Was liest der Hut-Leser?</summary>
+                <p>Am echten Reachy fragt Knowlin Pollens Leser alle zwei Sekunden, was auf dem Kopf liegt. Erkannt werden nur die drei Hüte.
+                  Hält jemand eine andere Karte an den Kopf (auch eine Bank- oder Fahrkarte), merkt sich Knowlin davon nichts – keine
+                  Seriennummer, kein Inhalt.</p>
+              </details>
+              <details class="explain" data-zb="rollen"><summary>Was passiert mit dem Polaroid-Bild?</summary>
                 <p>Das Bild entsteht hier im Browser aus dem Tagesrückblick: was heute am häufigsten vorkam, und die Stimmung des Tages.
                   Nichts wird erfunden und nichts hochgeladen. Personen erscheinen nur am PC und nur mit ihrem Namen, nie mit
                   einem Gesicht. Gespeichert werden nur deine Bestzeiten und der Weg der besten Fahrt (fürs Mitfahren beim nächsten Rennen).</p>
@@ -11,7 +18,15 @@
             </header>
             <p class="zb-grund field-help" id="zb-grund" hidden></p>
             <div class="grid grid--halves zb-karten" id="zb-karten">
-              <section class="card set-card g-half" aria-labelledby="zb-rollen-titel">
+              <section class="card set-card g-half" data-zb="huete" aria-labelledby="zb-hut-titel" hidden>
+                <h3 id="zb-hut-titel">Hüte</h3>
+                <p class="field-help">Kochmütze, Krone oder Piratenhut: Mit Hut spricht Reachy wie die Figur darauf. Nur der Ton ändert sich –
+                  Wissen, Werte und Sicherheitsregeln bleiben dieselben. Per Sprache: „Setz die Krone auf“, „Hut ab“.</p>
+                <div class="zb-stand" id="zb-hut-stand" aria-live="polite">Kein Hut</div>
+                <div class="input-row ks-knoepfe" id="zb-hut-knoepfe" role="group" aria-labelledby="zb-hut-titel"></div>
+                <p class="field-help" id="zb-hut-echt" hidden>Am echten Reachy setzt du den Hut selbst auf – Knowlin sieht über Pollens Leser, welcher es ist.</p>
+              </section>
+              <section class="card set-card g-half" data-zb="rollen" aria-labelledby="zb-rollen-titel">
                 <h3 id="zb-rollen-titel">Rollen</h3>
                 <p class="field-help">Zwei Rollen an die Füße klemmen – dann fährt sie Rollschuh: schneller, rollt nach, lenkt weicher und
                   kann nicht seitwärts trippeln. Aufheben, Schuss und Rolle gehen mit Rollen nicht. An- und abklemmen nur im
@@ -27,7 +42,7 @@
                     Im Rennen gibt es dafür eine eigene Bestzeit („geduckt“).</p>
                 </div>
               </section>
-              <section class="card set-card g-half braucht-beine" aria-labelledby="zb-rennen-titel">
+              <section class="card set-card g-half braucht-beine" data-zb="rollen" aria-labelledby="zb-rennen-titel">
                 <h3 id="zb-rennen-titel">Arena-Rennen</h3>
                 <p class="field-help">Eine Runde um den Couchtisch: über die rote Startlinie, durch die blauen Tore der Reihe nach, zurück ins
                   Ziel. Sie fährt selbst – oder du lenkst sie im Cockpit. Bestzeiten gibt es zu Fuß, auf Rollen und geduckt; zur
@@ -41,7 +56,7 @@
                 </div>
                 <dl class="zb-best" id="zb-best"></dl>
               </section>
-              <section class="card set-card g-half" aria-labelledby="zb-polaroid-titel">
+              <section class="card set-card g-half" data-zb="rollen" aria-labelledby="zb-polaroid-titel">
                 <h3 id="zb-polaroid-titel">NFC-Polaroid</h3>
                 <p class="field-help">Die kleine Farb-E-Ink-Karte bekommt über NFC ein Bild: ein Foto aus ihrer Kamera (wie bei Pollen) oder –
                   an den Kopf gehalten – wovon sie träumt. Bis die Karte da ist, malt Knowlin das Bild hier (200 × 200 Punkte, wenige Farben
